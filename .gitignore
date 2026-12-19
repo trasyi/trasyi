@@ -1,0 +1,24 @@
+node_modules/
+dist/
+*.db
+*.db-wal
+*.db-shm
+.env
+*.keystore
+*.jks
+.DS_Store
+apps/web/dist/
+packages/contracts/dist/
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/logic/build/
+apps/android/local.properties
+apps/android/keystore.properties
+
+apps/android/.kotlin/
+
+# Operator-supplied timetable data (never commit real timetable data)
+timetable.local.json
+*.timetable.local.json
+/data/

@@ -1,0 +1,203 @@
+{
+ "line": {
+  "id": "takasaki",
+  "name": "高崎線",
+  "routeKm": 74.7
+ },
+ "stations": [
+  {
+   "name": "大宮",
+   "km": 0.0,
+   "lat": 35.90644,
+   "lng": 139.62437
+  },
+  {
+   "name": "宮原",
+   "km": 4.0,
+   "lat": 35.94053,
+   "lng": 139.60952
+  },
+  {
+   "name": "上尾",
+   "km": 8.2,
+   "lat": 35.97302,
+   "lng": 139.58881
+  },
+  {
+   "name": "北上尾",
+   "km": 9.9,
+   "lat": 35.98515,
+   "lng": 139.57757
+  },
+  {
+   "name": "桶川",
+   "km": 11.8,
+   "lat": 35.99844,
+   "lng": 139.56421
+  },
+  {
+   "name": "北本",
+   "km": 16.4,
+   "lat": 36.03218,
+   "lng": 139.53356
+  },
+  {
+   "name": "鴻巣",
+   "km": 20.0,
+   "lat": 36.05924,
+   "lng": 139.50959
+  },
+  {
+   "name": "北鴻巣",
+   "km": 24.3,
+   "lat": 36.08549,
+   "lng": 139.47695
+  },
+  {
+   "name": "吹上",
+   "km": 27.3,
+   "lat": 36.10288,
+   "lng": 139.4536
+  },
+  {
+   "name": "行田",
+   "km": 29.6,
+   "lat": 36.11389,
+   "lng": 139.43208
+  },
+  {
+   "name": "熊谷",
+   "km": 34.4,
+   "lat": 36.13981,
+   "lng": 139.38993
+  },
+  {
+   "name": "籠原",
+   "km": 41.0,
+   "lat": 36.17442,
+   "lng": 139.33026
+  },
+  {
+   "name": "深谷",
+   "km": 45.8,
+   "lat": 36.19134,
+   "lng": 139.28134
+  },
+  {
+   "name": "岡部",
+   "km": 50.1,
+   "lat": 36.20573,
+   "lng": 139.23748
+  },
+  {
+   "name": "本庄",
+   "km": 55.7,
+   "lat": 36.2363,
+   "lng": 139.18814
+  },
+  {
+   "name": "神保原",
+   "km": 59.7,
+   "lat": 36.25362,
+   "lng": 139.14901
+  },
+  {
+   "name": "新町",
+   "km": 64.2,
+   "lat": 36.2731,
+   "lng": 139.10531
+  },
+  {
+   "name": "倉賀野",
+   "km": 70.3,
+   "lat": 36.30029,
+   "lng": 139.04943
+  },
+  {
+   "name": "高崎",
+   "km": 74.7,
+   "lat": 36.32227,
+   "lng": 139.01235
+  }
+ ],
+ "stopPatterns": {
+  "local": [
+   "大宮",
+   "宮原",
+   "上尾",
+   "北上尾",
+   "桶川",
+   "北本",
+   "鴻巣",
+   "北鴻巣",
+   "吹上",
+   "行田",
+   "熊谷",
+   "籠原",
+   "深谷",
+   "岡部",
+   "本庄",
+   "神保原",
+   "新町",
+   "倉賀野",
+   "高崎"
+  ],
+  "urban": [
+   "大宮",
+   "上尾",
+   "桶川",
+   "鴻巣",
+   "熊谷",
+   "籠原",
+   "深谷",
+   "岡部",
+   "本庄",
+   "神保原",
+   "新町",
+   "倉賀野",
+   "高崎"
+  ],
+  "special": [
+   "大宮",
+   "上尾",
+   "桶川",
+   "北本",
+   "鴻巣",
+   "熊谷",
+   "籠原",
+   "深谷",
+   "岡部",
+   "本庄",
+   "神保原",
+   "新町",
+   "倉賀野",
+   "高崎"
+  ],
+  "limited": [
+   "大宮",
+   "上尾",
+   "桶川",
+   "北本",
+   "鴻巣",
+   "熊谷",
+   "深谷",
+   "本庄",
+   "新町",
+   "高崎"
+  ]
+ },
+ "meta": {
+  "stationCoordinates": {
+   "dataset": "国土数値情報 鉄道データ (N02) 2025年度版",
+   "publisher": "国土交通省",
+   "referenceDate": "2025-12-31",
+   "license": "CC BY 4.0",
+   "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+   "downloadUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip",
+   "method": "Station LineString (N02_003=高崎線, N02_004=東日本旅客鉄道) arc-length midpoint, rounded to 5 decimal places",
+   "attribution": "「国土数値情報（鉄道データ）」（国土交通省）をもとに作成"
+  },
+  "routeKm": "Route distances (km) are factual station spacing values; coordinates are N02-derived as above.",
+  "timetable": "Not bundled. The hub loads an operator-supplied timetable file (TRASYI_TIMETABLE_PATH) or falls back to the clearly labeled synthetic sample in data/sample-timetable.json."
+ }
+}

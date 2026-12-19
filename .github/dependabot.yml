@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # ------------------
+  # Bun ワークスペース依存（ルート + packages/* + apps/web、bun.lock 経由）
+  # ------------------
+  - package-ecosystem: 'bun'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    groups:
+      bun-dependencies:
+        patterns:
+          - '*'
+  # ------------------
+  # Android Gradle 依存（apps/android）
+  # ------------------
+  - package-ecosystem: 'gradle'
+    directory: '/apps/android'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    groups:
+      gradle-dependencies:
+        patterns:
+          - '*'
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3

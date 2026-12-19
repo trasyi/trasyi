@@ -1,0 +1,36 @@
+# Contributing
+
+Trasyi is a personal, single-owner tool. Contributions are welcome
+but the design premise stays: one owner, one node, one line, family
+share view. Features that need multi-tenancy, public sign-up, or
+horizontal scaling are out of scope (see DESIGN.md).
+
+## Development
+
+```sh
+bun install
+bun run verify          # typecheck, tests, boundaries, public-repo scan,
+                        # parity harness, web build
+bun run verify:android  # Android logic tests, lint, debug APK
+                        # (needs JDK 17+ and Android SDK; see apps/android/README.md)
+```
+
+## Rules that keep the repo publishable
+
+- No secrets, tokens, keystores, personal hostnames/endpoints, or
+  real location data in code, tests, fixtures, or commit messages.
+  `bun run check-public` scans the tree; CI also scans history.
+- Safe defaults: anything that shares location, fetches external
+  data, or opens a network surface is opt-in and off by default.
+- Raw coordinates are owner-only. Any change touching share/sync
+  payloads must keep the parity privacy assertions green.
+- External data sources: respect their terms (docs/data-sources.md).
+  Live fetching stays opt-in; do not add redistribution of fetched
+  data.
+- Commits: English Conventional Commits, SSH-signed.
+
+## Pull requests
+
+Keep changes small, describe the behavior change and how you verified
+it (test counts, verify output). Update docs/PARITY.md when behavior
+intentionally diverges from the previous implementation.

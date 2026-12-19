@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      # ------------------
+      # verify には check-public（作業ツリーの秘密・個人情報スキャン）を含む
+      # ------------------
+      - run: bun run verify
+  secret-history-scan:
+    # ------------------
+    # 全履歴版: コミット後に削除された秘密・個人情報も検出する。
+    # 軽量なパターンスキャン（scripts/check-history.sh）で、
+    # GitHub の secret scanning は公開時に別途有効化する
+    # （docs/publishing.md）。
+    # ------------------
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash scripts/check-history.sh
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun run generate:data
+      - run: bash scripts/verify-android.sh

@@ -1,0 +1,44 @@
+{
+  "description": "Trasyi — personal transit awareness: riding state, GPS, and arrival estimation for a single line (hub + web + Android + shared contracts)",
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2",
+    "prettier": "3.10.3"
+  },
+  "name": "trasyi",
+  "private": true,
+  "scripts": {
+    "build:web": "cd apps/web && bun run build",
+    "check-boundaries": "bun run scripts/check-boundaries.ts",
+    "check-public": "bun run scripts/check-public.ts",
+    "dev": "bun run packages/hub/src/main.ts",
+    "dev:web": "cd apps/web && bun run dev",
+    "generate:data": "bun run scripts/generate-data.ts",
+    "parity": "bun run tools/parity/run.ts",
+    "test": "bun test packages/contracts packages/hub tools/parity",
+    "typecheck": "tsc --noEmit -p tsconfig.json && cd apps/web && bun run typecheck",
+    "verify": "bun run check-public && bun run check-boundaries && bun run typecheck && bun run test && bun run parity && bun run build:web",
+    "verify:android": "bash scripts/verify-android.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/web"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/trasyi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trasyi/trasyi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/trasyi/trasyi/issues"
+  },
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "packageManager": "bun@1.4.4"
+}

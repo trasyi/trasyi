@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@trasyi/contracts": "workspace:*"
+  },
+  "name": "@trasyi/hub",
+  "private": true,
+  "scripts": {
+    "start": "bun run src/main.ts"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT"
+}

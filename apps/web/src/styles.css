@@ -1,0 +1,140 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --card: #141a30;
+  --text: #e8ecf8;
+  --muted: #93a0c2;
+  --accent: #7cc4ff;
+  --error: #ff8a8a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Hiragino Sans',
+    'Noto Sans JP',
+    sans-serif;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: 0.04em;
+}
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid #232c4d;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  display: block;
+}
+.big {
+  font-size: 22px;
+  font-weight: 700;
+}
+.muted {
+  color: var(--muted);
+}
+.error {
+  color: var(--error);
+}
+.notice {
+  color: var(--accent);
+}
+.mono {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+a {
+  color: var(--accent);
+}
+button {
+  background: #1d2a52;
+  color: var(--text);
+  border: 1px solid #31427a;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+button:hover {
+  background: #26366a;
+}
+input,
+select {
+  background: #0e1430;
+  color: var(--text);
+  border: 1px solid #31427a;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 4px 4px 4px 0;
+}
+label {
+  display: block;
+  margin-bottom: 12px;
+}
+label input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.lines,
+.stops {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.lines li,
+.stops li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #1e2747;
+}
+.stops li.passed {
+  color: var(--muted);
+}
+.stops li.next {
+  color: var(--accent);
+  font-weight: 700;
+}
+.progress {
+  height: 8px;
+  background: #1e2747;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s;
+}
+
+.official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.25rem 0;
+}

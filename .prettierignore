@@ -1,0 +1,3 @@
+bun.lock
+apps/android/gradle/wrapper/
+packages/contracts/data/

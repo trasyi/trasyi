@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trasyi</string>
+    <string name="tracking_channel_name">GPS追跡</string>
+    <string name="tracking_notification_title">Trasyi 追跡中</string>
+    <string name="tracking_notification_text">位置情報を取得しています。タップでアプリを開きます。</string>
+    <string name="tracking_stop">停止</string>
+</resources>
