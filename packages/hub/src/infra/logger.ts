@@ -8,9 +8,7 @@ export interface Logger {
   error(msg: string, fields?: Record<string, unknown>): void;
 }
 
-// ------------------------------------------------------------
-// Structured JSON Lines logger. Never log tokens, coordinates, or passwords.
-// ------------------------------------------------------------
+// 📌 Structured JSON Lines logger. Never log tokens, coordinates, or passwords.
 export function createLogger(
   level: LogLevel = 'info',
   sink: (line: string) => void = (l) => console.log(l),

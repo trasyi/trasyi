@@ -26,9 +26,7 @@ function usePolling<T>(
         setError(null);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-    // ----------------------------------------------------
-    // 初回マウント時のみ実行するため依存配列は空にする
-    // ----------------------------------------------------
+    // 📌 初回マウント時のみ実行するため依存配列は空にする
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {

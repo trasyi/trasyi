@@ -34,10 +34,8 @@ export class AuthService {
     private readonly db: Db,
     private readonly bootstrapPassword: string | undefined,
   ) {
-    // ------------------------------------------------------------
-    // Bootstrap: if no password hash is stored yet and an initial password
+    // 📌 Bootstrap: if no password hash is stored yet and an initial password
     // was supplied via env, store its hash. The env value is never kept.
-    // ------------------------------------------------------------
     if (bootstrapPassword && !this.storedHash()) {
       this.db
         .query(
@@ -63,9 +61,7 @@ export class AuthService {
     return false;
   }
 
-  // ------------------------------------------------------------
-  // Change password; revokes every session including the caller's.
-  // ------------------------------------------------------------
+  // 📌 Change password; revokes every session including the caller's.
   changePassword(current: string, next: string): boolean {
     if (!next || next.length < 8) return false;
     if (!this.checkPassword(current)) return false;
@@ -118,10 +114,8 @@ export class AuthService {
     return issued;
   }
 
-  // ------------------------------------------------------------
-  // Web session: a device row plus a long-lived access token that the hub
+  // 📌 Web session: a device row plus a long-lived access token that the hub
   // only ever sends as an httpOnly cookie (never exposed to page JS).
-  // ------------------------------------------------------------
   createWebSession(name: string): { deviceId: string; cookieToken: string; expiresAt: number } {
     const id = randomBytes(16).toString('hex');
     const now = Date.now();
@@ -166,10 +160,8 @@ export class AuthService {
     return { deviceId: row.deviceId, kind: row.kind };
   }
 
-  // ------------------------------------------------------------
-  // Refresh rotation with reuse detection: presenting an already-rotated
+  // 📌 Refresh rotation with reuse detection: presenting an already-rotated
   // refresh token revokes the whole token family (theft signal).
-  // ------------------------------------------------------------
   refresh(refreshToken: string): IssuedSession | null {
     const now = Date.now();
     const row = this.db

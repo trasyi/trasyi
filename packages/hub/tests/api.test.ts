@@ -67,9 +67,7 @@ describe('auth and devices', () => {
     expect(rotated.status).toBe(200);
     const newToken = rotated.json.accessToken as string;
     expect((await call(app, 'GET', '/api/v3/auth/devices', { token: newToken })).status).toBe(200);
-    // ------------------------------------------------------------
-    // Reusing the old refresh token is a theft signal: family revoked.
-    // ------------------------------------------------------------
+    // 📌 Reusing the old refresh token is a theft signal: family revoked.
     const reuse = await call(app, 'POST', '/api/v3/auth/refresh', { body: { refreshToken } });
     expect(reuse.status).toBe(401);
     expect((await call(app, 'GET', '/api/v3/auth/devices', { token: newToken })).status).toBe(401);
@@ -191,9 +189,7 @@ describe('riding, announcements, locations', () => {
       (await call(app, 'POST', '/api/v3/riding/announcements', { token, body: { kind: 'bogus' } }))
         .status,
     ).toBe(400);
-    // -------------------------------------------------------
-    // Announcement without active riding -> validation error.
-    // -------------------------------------------------------
+    // 📌 Announcement without active riding -> validation error.
     expect(
       (
         await call(app, 'POST', '/api/v3/riding/announcements', {
@@ -377,9 +373,7 @@ describe('retention', () => {
     expect(dry.json.report.dryRun).toBe(true);
     expect(dry.json.report.deleted.locationsFull).toBe(1);
     expect(dry.json.report.deleted.events).toBe(1);
-    // --------------------------
-    // Still there after dry-run.
-    // --------------------------
+    // 📌 Still there after dry-run.
     expect(
       (app.db.query('SELECT COUNT(*) AS n FROM locations_full').get() as { n: number }).n,
     ).toBe(1);

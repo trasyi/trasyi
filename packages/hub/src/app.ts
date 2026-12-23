@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// Hub HTTP surface (v3-compatible). Cross-cutting concerns live here:
+// 🌐 Hub HTTP surface (v3-compatible). Cross-cutting concerns live here:
 // auth (Bearer device token or httpOnly web cookie), rate limiting,
 // security headers, idempotent replay, and the common error shape
 // { ok:false, error:{ code, message, retryable } }.
-// ------------------------------------------------------------
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
@@ -162,10 +160,8 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
   function requireAuth(req: Request): { deviceId: string; kind: string } | Response {
     const who = authenticate(req);
     if (!who) return error(401, 'unauthorized', 'A valid device access token is required.');
-    // ------------------------------------------------------------
-    // Cookie-authenticated mutations need a custom header (CSRF defense in
+    // 📌 Cookie-authenticated mutations need a custom header (CSRF defense in
     // depth on top of SameSite=Lax).
-    // ------------------------------------------------------------
     if (who.viaCookie && req.method !== 'GET' && req.headers.get('x-trasyi-client') !== 'web') {
       return error(403, 'forbidden', 'Missing client header.');
     }
@@ -196,10 +192,8 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
       .get(key) as
       { body_hash: string; status: number; response_json: string; expires_at: number } | undefined;
     if (!row || row.expires_at <= Date.now()) return null;
-    // ------------------------------------------------------------
-    // Same key + different body is processed as a new request: replaying
+    // 📌 Same key + different body is processed as a new request: replaying
     // the stored response would silently drop the new payload.
-    // ------------------------------------------------------------
     if (row.body_hash !== bodyHash(text)) return null;
     return new Response(row.response_json, {
       status: row.status,
@@ -280,9 +274,7 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
     const path = url.pathname;
     const method = req.method;
     try {
-      // ------------------------------------------------------------
-      // Web surfaces: public page, owner dashboard, share view (SPA).
-      // ------------------------------------------------------------
+      // 📌 Web surfaces: public page, owner dashboard, share view (SPA).
       if (
         method === 'GET' &&
         (path === '/' || path === '/app' || path.startsWith('/s/') || path.startsWith('/assets/'))
@@ -293,11 +285,9 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
       const limited = rateLimited(req, 'general', config.rateLimitPerMinute);
       if (limited) return limited;
 
-      // ------------------------------------------------------------
-      // Share payload: read-only, station/km only. Raw coordinates,
+      // 📌 Share payload: read-only, station/km only. Raw coordinates,
       // announcement records, location history, and linkage bodies are
       // never included.
-      // ------------------------------------------------------------
       const shareMatch = path.match(/^\/api\/v3\/share\/([A-Za-z0-9_-]+)$/);
       if (method === 'GET' && shareMatch) {
         const rl = rateLimited(req, 'share', config.authRateLimitPerMinute * 3);
@@ -344,10 +334,8 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
         return json(201, { ok: true, ...auth.registerDevice(deviceName) });
       }
 
-      // ------------------------------------------------------------
-      // Web login: password -> httpOnly cookie session. The token never
+      // 🌐 Web login: password -> httpOnly cookie session. The token never
       // reaches page JavaScript (no localStorage full-access token).
-      // ------------------------------------------------------------
       if (method === 'POST' && path === '/api/v3/auth/web-session') {
         const rl = rateLimited(req, 'auth', config.authRateLimitPerMinute);
         if (rl) return rl;
@@ -660,10 +648,8 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
         return json(200, { ...info, ok: true });
       }
 
-      // ------------------------------------------------------------
-      // Linkage detail reads: owner-authenticated surfaces only. Bodies
+      // 📌 Linkage detail reads: owner-authenticated surfaces only. Bodies
       // never ride on sync, share, or public routes (license boundary).
-      // ------------------------------------------------------------
       if (method === 'GET' && path === '/api/v3/linkage/odpt') {
         const who = requireAuth(req);
         if (who instanceof Response) return who;
@@ -686,9 +672,7 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
         });
       }
 
-      // -------------------------------------------------------
-      // Raw coordinate export: owner device auth only, audited.
-      // -------------------------------------------------------
+      // 📌 Raw coordinate export: owner device auth only, audited.
       if (method === 'GET' && path === '/api/v3/locations-full') {
         const who = requireAuth(req);
         if (who instanceof Response) return who;
@@ -731,11 +715,9 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
         const cursor = events.lastId();
         const now = Date.now();
         const state = riding.getRiding(now);
-        // ------------------------------------------------------------
-        // Unchanged only when nothing time-sensitive is active; with an
+        // 📌 Unchanged only when nothing time-sensitive is active; with an
         // active ride the estimate is recomputed fresh every sync
         // (90-second freshness contract).
-        // ------------------------------------------------------------
         if (since !== null && since === cursor && !state) {
           return json(200, { ok: true, cursor, serverTime: now, unchanged: true });
         }
@@ -770,9 +752,7 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
                   encoder.encode(`id: ${id}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`),
                 );
               } catch {
-                // ------------------
-                // Client went away.
-                // ------------------
+                // 📌 Client went away.
               }
             };
             for (const ev of events.since(Number.isNaN(since) ? 0 : since))
@@ -782,9 +762,7 @@ export function createApp(config: HubConfig, overrides: AppOverrides = {}): App 
               try {
                 controller.enqueue(encoder.encode(': hb\n\n'));
               } catch {
-                // ------------------
-                // Client went away.
-                // ------------------
+                // 📌 Client went away.
               }
             }, heartbeatMs);
           },

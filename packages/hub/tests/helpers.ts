@@ -44,9 +44,7 @@ export async function call(
   try {
     json = JSON.parse(text) as Record<string, any>;
   } catch {
-    // ------------------------------------
-    // non-JSON response (CSV / HTML / SSE)
-    // ------------------------------------
+    // 📌 non-JSON response (CSV / HTML / SSE)
   }
   return { status: res.status, json, headers: res.headers, text };
 }
@@ -66,9 +64,7 @@ export async function registerDevice(
   };
 }
 
-// -------------------------------------------------
-// JST wall-clock -> epoch ms for a fixed test date.
-// -------------------------------------------------
+// 🧪 JST wall-clock -> epoch ms for a fixed test date.
 export function jst(date: string, h: number, m: number, s = 0): number {
   return Date.parse(
     `${date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}+09:00`,

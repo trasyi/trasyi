@@ -1,26 +1,20 @@
-// ------------------------------------------------------------
-// Official information links (pure domain data).
+// 🏗️ Official information links (pure domain data).
 //
-// Trasyi does not fetch Yahoo!路線情報 or JR East train-information
+// 🚃 Trasyi does not fetch Yahoo!路線情報 or JR East train-information
 // pages: their terms prohibit secondary/saved use of the content with
 // no personal-use exception (docs/data-sources.md). The hub therefore
 // reports line status as honestly "unknown" and provides plain outbound
 // links to the official pages for the user to open. Delay material for
 // estimation comes from manual announcements (and ODPT where enabled),
 // never from scraped pages.
-// ------------------------------------------------------------
 import type { LineResult, OfficialLink } from '@trasyi/contracts';
 
 export interface LineDef {
   id: string;
   name: string;
-  // ------------------------------------------------------------
-  // Official JR East train-information page, if the line has one.
-  // ------------------------------------------------------------
+  // 🏗️ Official JR East train-information page, if the line has one.
   jrEastUrl: string | null;
-  // --------------------------------------------------
-  // Official Yahoo!路線情報 page, if the line has one.
-  // --------------------------------------------------
+  // 🚃 Official Yahoo!路線情報 page, if the line has one.
   yahooTransitUrl: string | null;
 }
 
@@ -28,9 +22,7 @@ const yahoo = (id: number) => `https://transit.yahoo.co.jp/diainfo/${id}/0`;
 const jr = (slug: string) =>
   `https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=${slug}`;
 
-// -----------------------------------------------------------
-// JR East delay-certificate index (official page, link only).
-// -----------------------------------------------------------
+// 🏗️ JR East delay-certificate index (official page, link only).
 export const JR_DELAY_CERTIFICATE_URL = 'https://traininfo.jreast.co.jp/delay_certificate/';
 
 export const CORE_LINES: LineDef[] = [
@@ -94,9 +86,7 @@ export function officialLinksFor(def: LineDef): OfficialLink[] {
   return links;
 }
 
-// ------------------------------------------------------------
-// Honest unknown result: nothing is fetched, official links are offered.
-// ------------------------------------------------------------
+// 🏗️ Honest unknown result: nothing is fetched, official links are offered.
 export function unknownLine(def: LineDef): LineResult {
   return {
     id: def.id,

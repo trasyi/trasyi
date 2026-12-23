@@ -2,9 +2,7 @@ package app.trasyi.logic
 
 import kotlin.math.roundToInt
 
-// ------------------------------------------------------------
-// Estimate freshness contract: discard if computedAt is >90 s older than serverTime.
-// ------------------------------------------------------------
+// 📌 Estimate freshness contract: discard if computedAt is >90 s older than serverTime.
 const val ESTIMATE_FRESH_MS = 90_000L
 
 fun isEstimateFresh(estimate: Estimate, serverTimeMs: Long): Boolean =

@@ -1,14 +1,12 @@
-// ------------------------------------------------------------
-// Convert a legacy timetable container into the Trasyi import format.
+// 📌 Convert a legacy timetable container into the Trasyi import format.
 //
-// Usage: bun run scripts/convert-timetable.ts <input.json> <output.json>
+// 💡 Usage: bun run scripts/convert-timetable.ts <input.json> <output.json>
 //
-// Accepts the previous line-data shape ({timetable: [...]}), an import
+// 💡 Accepts the previous line-data shape ({timetable: [...]}), an import
 // file ({version: 1, trains: [...]}), {trains: [...]}, or a bare array.
 // The output is operator data: keep it outside the repository (it is
 // gitignored by name patterns) and point TRASYI_TIMETABLE_PATH at it.
 // You are responsible for your rights to the source data.
-// ------------------------------------------------------------
 import { readFileSync, writeFileSync } from 'node:fs';
 import { convertLegacyTimetable, lineData, validateTimetableFile } from '@trasyi/contracts';
 

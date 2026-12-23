@@ -1,19 +1,17 @@
-// ------------------------------------------------------------
-// Arrival estimation (pure domain logic; the hub is the single source of
+// 📌 Arrival estimation (pure domain logic; the hub is the single source of
 // truth for estimates). Rules ported from the previous implementation:
 // announcement anchors (30 min freshness, 0..180 clamp), GPS reverse
 // estimation (projection, 3 min / 1000 m / 1 km / 3 km gates), anchor+GPS
 // blending, and the line-wide max-delay fallback (factors 0.3/0.5/0.6/0.9,
 // 5-minute rounding). All wall-clock math is fixed to Asia/Tokyo.
 //
-// Deliberate deviations from the old code (recorded in docs/PARITY.md):
+// 💡 Deliberate deviations from the old code (recorded in docs/PARITY.md):
 // - estimate `source` is returned structurally instead of being derived by
 // substring-matching the human-readable reason.
 // - future-dated announcements/locations beyond a small clock-skew
 // allowance are treated as stale instead of fresh.
 // - GPS position is only preferred when the point projects within 1 km of
 // the line (the old code preferred any fresh point, however far away).
-// ------------------------------------------------------------
 import {
   lineData,
   sampleTimetable,
@@ -55,9 +53,7 @@ export interface LineDelayMaterial {
 export interface RouteStop {
   name: string;
   km: number;
-  // ------------------------------------
-  // scheduled minutes since midnight JST
-  // ------------------------------------
+  // 📌 scheduled minutes since midnight JST
   eta: number;
 }
 
@@ -84,9 +80,7 @@ export class Estimator {
     return train.dir === 'inbound' ? [...names] : [...names].reverse();
   }
 
-  // ------------------------------------------------------------
-  // Route from the loaded timetable, rebuilt over the stop pattern.
-  // ------------------------------------------------------------
+  // 🎨 Route from the loaded timetable, rebuilt over the stop pattern.
   realTimetableRoute(train: EstimateTrainInput): RouteStop[] | null {
     const dep = normTime(train.dep);
     const arr = normTime(train.arr);
@@ -102,10 +96,8 @@ export class Estimator {
       if (km === null) return null;
       route.push({ name, km, eta: minutes.get(name) ?? null });
     }
-    // ------------------------------------------------------------
-    // Distance-proportional interpolation for pattern stops the timetable
+    // 📌 Distance-proportional interpolation for pattern stops the timetable
     // does not list; a missing stop at either end makes the route unusable.
-    // ------------------------------------------------------------
     for (let i = 0; i < route.length; i++) {
       if (route[i]!.eta !== null) continue;
       let a = i - 1;
@@ -123,9 +115,7 @@ export class Estimator {
     return route as RouteStop[];
   }
 
-  // -------------------------------------------------------
-  // Pattern fallback route: times proportional to distance.
-  // -------------------------------------------------------
+  // 📌 Pattern fallback route: times proportional to distance.
   patternRoute(train: EstimateTrainInput): RouteStop[] {
     const depMin = timeToMinutes(train.dep) ?? 0;
     const arrMin = timeToMinutes(train.arr) ?? depMin;
@@ -148,9 +138,7 @@ export class Estimator {
     return kmAtRoute(stops, atMin);
   }
 
-  // ------------------------------------------------------------
-  // Project a GPS point onto the line polyline (equirectangular approx).
-  // ------------------------------------------------------------
+  // 🎨 Project a GPS point onto the line polyline (equirectangular approx).
   gpsProjection(lat: number, lng: number): { distKm: number; km: number; segIndex: number } {
     const stations = this.data.stations;
     let best = { distKm: Number.POSITIVE_INFINITY, km: 0, segIndex: 0 };
@@ -264,10 +252,8 @@ export class Estimator {
   ): { minutes: number; ageMs: number; label: string } | null {
     if (announcements.length === 0) return null;
     const { stops } = this.route(train);
-    // ------------------------------------------------------------
-    // Search order preserved from the old code: latest first, then the
+    // 🧪 Search order preserved from the old code: latest first, then the
     // history as stored (oldest to newest), deduplicated by timestamp.
-    // ------------------------------------------------------------
     const ordered = [announcements[announcements.length - 1]!, ...announcements];
     const seen = new Set<number>();
     for (const ann of ordered) {
@@ -294,9 +280,7 @@ export class Estimator {
           label: `車内アナウンス（${clock}記録）${ann.station}${verb}から逆算`,
         };
       }
-      // -----------------------------------------------
-      // next / stopped / unknown kinds are not anchors.
-      // -----------------------------------------------
+      // 📌 next / stopped / unknown kinds are not anchors.
     }
     return null;
   }

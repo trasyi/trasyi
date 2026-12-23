@@ -3,11 +3,9 @@ package app.trasyi.logic
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// ------------------------------------------------------------
-// Wire models for the v3 hub contract (docs/CLIENT_CONTRACT.md, types in
+// 🧩 Wire models for the v3 hub contract (docs/CLIENT_CONTRACT.md, types in
 // packages/contracts). Unknown fields are ignored so hub additions do not
 // break older clients; missing required fields fail parsing loudly.
-// ------------------------------------------------------------
 val ContractJson: Json = Json {
     ignoreUnknownKeys = true
     explicitNulls = false
@@ -115,9 +113,7 @@ data class EstimateTrain(
     val date: String? = null,
 )
 
-// ------------------------------------------------------------
-// Union of TrainEstimate / GpsOnlyEstimate; [gpsOnly] discriminates.
-// ------------------------------------------------------------
+// 🚃 Union of TrainEstimate / GpsOnlyEstimate; [gpsOnly] discriminates.
 @Serializable
 data class Estimate(
     val gpsOnly: Boolean,
@@ -134,18 +130,14 @@ data class Estimate(
     val depInMin: Double? = null,
     val routeSource: String? = null,
     val train: EstimateTrain? = null,
-    // ------------------
-    // GPS-only fields
-    // ------------------
+    // 🚃 GPS-only fields
     val stale: Boolean? = null,
     val dir: String? = null,
     val km: Double? = null,
     val locTs: Long? = null,
 )
 
-// ------------------------------------------------------------
-// Outbound link to an official information page (never fetched).
-// ------------------------------------------------------------
+// 🏗️ Outbound link to an official information page (never fetched).
 @Serializable
 data class OfficialLink(
     val kind: String,
@@ -163,9 +155,7 @@ data class LineSnapshotEntry(
     val officialLinks: List<OfficialLink> = emptyList(),
 )
 
-// ------------------------------------------------------------
-// sync.line shape: per-line snapshot entries + fetch metadata.
-// ------------------------------------------------------------
+// 📌 sync.line shape: per-line snapshot entries + fetch metadata.
 @Serializable
 data class LineStatusSnapshot(
     val lines: List<LineSnapshotEntry> = emptyList(),
@@ -224,9 +214,7 @@ data class GpsOnlyRequest(
     val ts: Long? = null,
 )
 
-// ----------------------------------------------------------
-// Static line dataset (packages/contracts, generated asset).
-// ----------------------------------------------------------
+// 📌 Static line dataset (packages/contracts, generated asset).
 @Serializable
 data class LineInfo(val id: String, val name: String, val routeKm: Double)
 
@@ -255,9 +243,7 @@ data class LineData(
     val line: LineInfo,
     val stations: List<Station>,
     val stopPatterns: Map<String, List<String>>,
-    // -------------------------------------------------------
-    // Bundled synthetic sample timetable (see timetableMeta).
-    // -------------------------------------------------------
+    // 📌 Bundled synthetic sample timetable (see timetableMeta).
     val timetable: List<TimetableTrain>,
     val timetableMeta: TimetableMeta = TimetableMeta(),
 )
@@ -277,9 +263,7 @@ data class OdptEntry(
     val status: String = "",
     val statusText: String = "",
     val text: String = "",
-    // ----------------------------------------------------------
-    // dc:date generation time; guideline requires displaying it.
-    // ----------------------------------------------------------
+    // 🎨 dc:date generation time; guideline requires displaying it.
     val date: String? = null,
 )
 
@@ -289,9 +273,7 @@ data class OdptSnapshot(
     val lines: List<OdptEntry> = emptyList(),
 )
 
-// ------------------------------------------------------------
-// GET /api/v3/linkage/odpt (authenticated only; never on share/sync bodies).
-// ------------------------------------------------------------
+// 🌐 GET /api/v3/linkage/odpt (authenticated only; never on share/sync bodies).
 @Serializable
 data class OdptResponse(
     val enabled: Boolean = false,
@@ -299,9 +281,7 @@ data class OdptResponse(
     val attribution: OdptAttribution = OdptAttribution(),
 )
 
-// ------------------------------------------------------------
-// GET /api/v3/timetable: hub timetable with provenance labeling.
-// ------------------------------------------------------------
+// 🌐 GET /api/v3/timetable: hub timetable with provenance labeling.
 @Serializable
 data class TimetableResponse(
     val source: String = "sample",

@@ -17,12 +17,10 @@ import android.os.IBinder
 import app.trasyi.logic.LocationPoint
 import app.trasyi.logic.SamplingPolicy
 
-// ------------------------------------------------------------
-// Foreground GPS tracking. Started only by explicit user opt-in from the
+// 🚃 Foreground GPS tracking. Started only by explicit user opt-in from the
 // UI (never on boot, never automatically on login). Raw coordinates go
 // to the durable outbox and then only to the user-configured hub; they
 // are not shown in the notification or logged.
-// ------------------------------------------------------------
 class TrackingService : Service(), LocationListener {
     private var locationManager: LocationManager? = null
     private var lastAccepted: LocationPoint? = null
@@ -39,9 +37,7 @@ class TrackingService : Service(), LocationListener {
             return START_NOT_STICKY
         }
         if (!hasLocationPermission() || !appState.state.value.loggedIn) {
-            // ------------------------------------------------------
-            // Permission revoked or logged out: do not run headless.
-            // ------------------------------------------------------
+            // 📌 Permission revoked or logged out: do not run headless.
             appState.setTracking(false)
             stopSelf()
             return START_NOT_STICKY
@@ -49,11 +45,9 @@ class TrackingService : Service(), LocationListener {
         startForegroundWithNotification()
         startLocationUpdates()
         appState.setTracking(true)
-        // ------------------------------------------------------------
-        // Restart with a null intent after process death resumes tracking
+        // 📌 Restart with a null intent after process death resumes tracking
         // (the user opted in; the notification makes it visible, and the
         // stop action is always available).
-        // ------------------------------------------------------------
         return START_STICKY
     }
 
@@ -114,9 +108,7 @@ class TrackingService : Service(), LocationListener {
                 stopTracking()
                 return
             } catch (e: IllegalArgumentException) {
-                // ---------------------------------------------------------
-                // Provider absent on this device; the other may still work.
-                // ---------------------------------------------------------
+                // 📌 Provider absent on this device; the other may still work.
             }
         }
     }

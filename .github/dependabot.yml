@@ -1,8 +1,6 @@
 version: 2
 updates:
-  # ------------------
-  # Bun ワークスペース依存（ルート + packages/* + apps/web、bun.lock 経由）
-  # ------------------
+  # 🧭 Bun ワークスペース依存（ルート + packages/* + apps/web、bun.lock 経由）
   - package-ecosystem: 'bun'
     directory: '/'
     schedule:
@@ -14,9 +12,7 @@ updates:
       bun-dependencies:
         patterns:
           - '*'
-  # ------------------
-  # Android Gradle 依存（apps/android）
-  # ------------------
+  # 📌 Android Gradle 依存（apps/android）
   - package-ecosystem: 'gradle'
     directory: '/apps/android'
     schedule:

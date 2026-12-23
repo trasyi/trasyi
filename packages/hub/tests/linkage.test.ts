@@ -144,9 +144,7 @@ describe('atlas client against a local mock', () => {
     expect(atlas.json.events).toEqual([]);
     const odpt = await call(app, 'GET', '/api/v3/linkage/odpt', { token });
     expect(odpt.json.enabled).toBe(false);
-    // ------------------------------------------------------------
-    // Attribution/no-warranty rides even when disabled (settings/about).
-    // ------------------------------------------------------------
+    // 📌 Attribution/no-warranty rides even when disabled (settings/about).
     expect(odpt.json.attribution.provider).toContain('公共交通オープンデータセンター');
     expect(odpt.json.attribution.notice).toContain('保証されません');
     expect(odpt.json.attribution.caveat).toContain('チャレンジ');

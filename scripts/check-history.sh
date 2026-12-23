@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# ------------------------------------------------------------
-# Full-history scan for secrets and personal infrastructure details.
+# 📌 Full-history scan for secrets and personal infrastructure details.
 # Complements scripts/check-public.ts (working tree) and GitHub secret
 # scanning (enable at publish time; see docs/publishing.md). Patterns
 # are assembled from fragments so this script does not match itself.
 # Reports pattern categories only via grep context of the match line's
 # commit; review matches manually before publishing.
-# ------------------------------------------------------------
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
@@ -34,9 +32,7 @@ for pat in "${patterns[@]}"; do
   fi
 done
 
-# ------------------------------------------------------------
-# Forbidden key material anywhere in history (added, modified, deleted).
-# ------------------------------------------------------------
+# 📌 Forbidden key material anywhere in history (added, modified, deleted).
 if git log --all --name-only --format= -- . | grep -qiE '\.(keystore|jks|p12|pem|key)$'; then
   echo "check-history: key material file present in history" >&2
   status=1

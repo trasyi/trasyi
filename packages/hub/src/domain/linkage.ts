@@ -1,11 +1,9 @@
-// ------------------------------------------------------------
-// Linkage domain rules (pure): which ATLAS/A.A.S event kinds are kept, SSE
+// 📌 Linkage domain rules (pure): which ATLAS/A.A.S event kinds are kept, SSE
 // frame parsing, event merging, and ODPT normalization.
 //
 // License boundary, enforced structurally by the hub: ODPT data is shown
 // only inside authenticated surfaces and never forwarded; ATLAS-derived
 // events are never redistributed — sync carries counts/kinds only.
-// ------------------------------------------------------------
 
 export const LINK_KINDS = [
   'quake',
@@ -59,9 +57,7 @@ function eventTime(ev: AtlasEvent): number {
   return Number.isFinite(t) ? t : 0;
 }
 
-// ------------------------------------------------------------
-// Merge incoming events: dedupe by id, keep linked kinds, cap + age out.
-// ------------------------------------------------------------
+// 📌 Merge incoming events: dedupe by id, keep linked kinds, cap + age out.
 export function mergeEvents(
   existing: AtlasEvent[],
   incoming: AtlasEvent[],
@@ -78,9 +74,7 @@ export function mergeEvents(
     .slice(0, ATLAS_CAP);
 }
 
-// ---------------------------------------------------------
-// ODPT normalization (Tokyo Metro / Toei train information)
-// ---------------------------------------------------------
+// 📌 ODPT normalization (Tokyo Metro / Toei train information)
 
 export const ODPT_OPERATORS = [
   { id: 'odpt.Operator:TokyoMetro', name: '東京メトロ' },

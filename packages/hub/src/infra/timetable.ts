@@ -8,22 +8,18 @@ import {
 
 export interface LoadedTimetable {
   trains: TimetableTrain[];
-  // ------------------------------------------------------------
-  // "user" = operator-supplied file; "sample" = bundled synthetic sample.
-  // ------------------------------------------------------------
+  // 📌 "user" = operator-supplied file; "sample" = bundled synthetic sample.
   source: 'user' | 'sample';
   label: string;
 }
 
 export const SAMPLE_TIMETABLE_LABEL = sampleTimetable.label ?? 'サンプル時刻表（架空）';
 
-// ------------------------------------------------------------
-// Load the timetable. Real timetable data is operator-supplied and never
+// 📌 Load the timetable. Real timetable data is operator-supplied and never
 // bundled (provenance/rights: docs/data-sources.md): when
 // TRASYI_TIMETABLE_PATH points at an import-format file it is validated
 // and used; a configured-but-invalid file fails loudly at startup.
 // Without it, the clearly labeled synthetic sample is used.
-// ------------------------------------------------------------
 export function loadTimetable(path: string | undefined): LoadedTimetable {
   if (!path) {
     return { trains: sampleTimetable.trains, source: 'sample', label: SAMPLE_TIMETABLE_LABEL };

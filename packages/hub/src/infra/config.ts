@@ -2,9 +2,7 @@ export interface HubConfig {
   host: string;
   port: number;
   dbPath: string;
-  // ------------------------------------------------------------
-  // Initial owner password (bootstrap only; stored hashed, then env may be removed).
-  // ------------------------------------------------------------
+  // 📌 Initial owner password (bootstrap only; stored hashed, then env may be removed).
   ownerPassword: string | undefined;
   sharingEnabled: boolean;
   shareMaxDays: number;
@@ -56,9 +54,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   const odptEnabled = bool(env, 'TRASYI_ODPT_ENABLED', false);
   if (odptEnabled && !env.TRASYI_ODPT_TOKEN)
     throw new Error('TRASYI_ODPT_TOKEN is required when ODPT is enabled');
-  // ------------------------------------------------------------
-  // ODPT guideline: display a developer inquiry contact with the data.
-  // ------------------------------------------------------------
+  // 🎨 ODPT guideline: display a developer inquiry contact with the data.
   if (odptEnabled && !env.TRASYI_CONTACT_EMAIL) {
     throw new Error(
       'TRASYI_CONTACT_EMAIL is required when ODPT is enabled (developer inquiry contact shown with ODPT data)',

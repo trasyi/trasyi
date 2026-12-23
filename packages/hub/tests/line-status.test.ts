@@ -46,9 +46,7 @@ describe('official links (no scraping)', () => {
     const snap = svc.snapshot();
     expect(snap.lines[0]!.status).toBe('unknown');
     expect(snap.lines[0]!.officialLinks.length).toBe(3);
-    // --------------------------------------------
-    // No scraped delay material for the estimator.
-    // --------------------------------------------
+    // 📌 No scraped delay material for the estimator.
     expect(svc.takasakiLine()).toBeNull();
   });
 });

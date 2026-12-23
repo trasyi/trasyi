@@ -77,9 +77,7 @@ export class RidingService {
   ): RidingState {
     const dep = normTime(input.dep);
     const arr = normTime(input.arr);
-    // ------------------------------------------------------------
-    // TTL: arrival + 30 min on the riding date (JST), clamped to [10 min, 12 h].
-    // ------------------------------------------------------------
+    // 📌 TTL: arrival + 30 min on the riding date (JST), clamped to [10 min, 12 h].
     const arrMin = timeToMinutes(arr) ?? 0;
     const dayStartJst = Date.parse(`${input.date}T00:00:00+09:00`);
     const arrivalMs = dayStartJst + arrMin * 60 * 1000;
@@ -150,10 +148,8 @@ export class RidingService {
     }));
   }
 
-  // ------------------------------------------------------------
-  // Store a GPS batch. Ack counts only points actually persisted;
+  // 🚃 Store a GPS batch. Ack counts only points actually persisted;
   // duplicates (same device + ts) are reported separately, never as stored.
-  // ------------------------------------------------------------
   addLocationBatch(
     points: LocationPoint[],
     deviceId: string | null,
@@ -181,10 +177,8 @@ export class RidingService {
           duplicates++;
         }
       }
-      // ------------------------------------------------------------
-      // GPS-only riding stays alive while points keep arriving (even if
+      // 🚃 GPS-only riding stays alive while points keep arriving (even if
       // every point was a duplicate).
-      // ------------------------------------------------------------
       if (state?.gpsOnly) {
         this.db
           .query('UPDATE riding SET expires_at = ?, updated_at = ? WHERE id = 1')
@@ -213,9 +207,7 @@ export class RidingService {
     return row ? { lat: row.lat, lng: row.lng, acc: row.acc, ts: row.ts } : null;
   }
 
-  // ------------------------------------------------------------
-  // Estimate is always recomputed for `now` (freshness contract: 90 s).
-  // ------------------------------------------------------------
+  // 📌 Estimate is always recomputed for `now` (freshness contract: 90 s).
   estimate(now = Date.now()): Estimate | null {
     const state = this.getRiding(now);
     if (!state) return null;

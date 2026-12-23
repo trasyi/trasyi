@@ -1,11 +1,9 @@
 import type { Db } from './db.ts';
 
-// ------------------------------------------------------------
-// Retention (minimum-keeping defaults). Runs automatically on a timer;
+// 📌 Retention (minimum-keeping defaults). Runs automatically on a timer;
 // the admin endpoint defaults to dry-run. Periods follow the previous
 // system's decisions, extended to events/audit/tokens which previously
 // accumulated without bound.
-// ------------------------------------------------------------
 export interface RetentionReport {
   dryRun: boolean;
   deleted: Record<string, number>;
@@ -49,9 +47,7 @@ export function runRetention(db: Db, opts: { dryRun: boolean; now?: number }): R
       params: [now],
     },
     {
-      // ------------------------------------------------------------
-      // Rotated refresh tokens are kept until expiry so reuse stays detectable.
-      // ------------------------------------------------------------
+      // 📌 Rotated refresh tokens are kept until expiry so reuse stays detectable.
       name: 'refreshTokens',
       countSql: 'SELECT COUNT(*) AS n FROM refresh_tokens WHERE expires_at <= ?',
       deleteSql: 'DELETE FROM refresh_tokens WHERE expires_at <= ?',
@@ -99,9 +95,7 @@ export function runRetention(db: Db, opts: { dryRun: boolean; now?: number }): R
         deleted[job.name] = db.query(job.deleteSql).run(...job.params).changes;
       }
     }
-    // ---------------------------------------------------------
-    // Working locations also capped at the newest 1,000 points.
-    // ---------------------------------------------------------
+    // 📌 Working locations also capped at the newest 1,000 points.
     const capCount = (db.query('SELECT COUNT(*) AS n FROM locations').get() as { n: number }).n;
     const excess = Math.max(0, capCount - (opts.dryRun ? 1000 : 1000));
     if (opts.dryRun) {
@@ -115,9 +109,7 @@ export function runRetention(db: Db, opts: { dryRun: boolean; now?: number }): R
     } else {
       deleted.locationsWorkingCap = 0;
     }
-    // ----------------------------------------
-    // Linkage events capped at the newest 200.
-    // ----------------------------------------
+    // 📌 Linkage events capped at the newest 200.
     const linkageCount = (
       db.query('SELECT COUNT(*) AS n FROM linkage_events').get() as { n: number }
     ).n;

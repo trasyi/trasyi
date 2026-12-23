@@ -9,13 +9,11 @@ import app.trasyi.logic.OutboxEntry
 import app.trasyi.logic.OutboxKind
 import app.trasyi.logic.OutboxPolicy
 
-// ------------------------------------------------------------
-// Durable unified outbox in SQLite (single table; Room/annotation
+// 🗄️ Durable unified outbox in SQLite (single table; Room/annotation
 // processing would be overkill). seq uses AUTOINCREMENT so ids are never
 // reused after the queue drains — idempotency keys stay unique.
 // Location entries older than the retention window are pruned on enqueue
 // so the phone does not accumulate a location history.
-// ------------------------------------------------------------
 class OutboxStore(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -26,9 +24,7 @@ class OutboxStore(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // --------------------------------------------------------
-        // v1 only; future migrations must preserve queued entries.
-        // --------------------------------------------------------
+        // 📌 v1 only; future migrations must preserve queued entries.
     }
 
     @Synchronized
@@ -90,9 +86,7 @@ class OutboxStore(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
     }
 
     private fun pruneLocked(db: SQLiteDatabase, nowMs: Long) {
-        // ---------------------------------------------
-        // Location points: minimal on-device retention.
-        // ---------------------------------------------
+        // 📌 Location points: minimal on-device retention.
         db.delete(
             "outbox", "kind = ? AND created_at < ?",
             arrayOf(OutboxKind.LOC.wire, (nowMs - OutboxPolicy.MAX_AGE_MS).toString()),

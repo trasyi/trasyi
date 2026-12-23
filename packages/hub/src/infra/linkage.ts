@@ -12,12 +12,10 @@ import {
 import type { Db } from './db.ts';
 import type { Logger } from './logger.ts';
 
-// ------------------------------------------------------------
-// ATLAS/A.A.S linkage client (opt-in, disabled by default).
+// 📌 ATLAS/A.A.S linkage client (opt-in, disabled by default).
 // Contract: Bearer token; GET /v1/events?since=<ms>&limit=500 for REST
 // recovery; GET /v1/stream?since=<ms> SSE with a leading ready frame.
 // The cursor advances over all received kinds; only linked kinds are kept.
-// ------------------------------------------------------------
 export class AtlasClient {
   private events: AtlasEvent[] = [];
   private cursorMs = 0;
@@ -57,9 +55,7 @@ export class AtlasClient {
     this.opts.onPersist?.(this.events, this.cursorMs);
   }
 
-  // ------------------------------------------------------------
-  // One REST recovery round. Returns the number of events received.
-  // ------------------------------------------------------------
+  // 📌 One REST recovery round. Returns the number of events received.
   async recoverOnce(): Promise<number> {
     if (!this.enabled) return 0;
     const fetchFn = this.opts.fetchFn ?? fetch;
@@ -75,9 +71,7 @@ export class AtlasClient {
     return list.length;
   }
 
-  // ------------------------------------------------------------
-  // Consume the SSE stream until aborted or the server closes it.
-  // ------------------------------------------------------------
+  // 📌 Consume the SSE stream until aborted or the server closes it.
   async streamOnce(signal?: AbortSignal): Promise<void> {
     if (!this.enabled) return;
     const fetchFn = this.opts.fetchFn ?? fetch;
@@ -99,9 +93,7 @@ export class AtlasClient {
           const ev = JSON.parse(frame.data) as AtlasEvent;
           if (ev && typeof ev.kind === 'string') this.ingest([ev]);
         } catch {
-          // --------------------------------------
-          // Malformed frame: skip, keep streaming.
-          // --------------------------------------
+          // 📌 Malformed frame: skip, keep streaming.
         }
       }
     }
@@ -153,11 +145,9 @@ export class AtlasClient {
   }
 }
 
-// ------------------------------------------------------------
-// ODPT poller (opt-in, disabled by default). Without a token it never
+// 📌 ODPT poller (opt-in, disabled by default). Without a token it never
 // fetches. The token travels as the API's consumerKey query parameter
 // (upstream requirement); it is never logged.
-// ------------------------------------------------------------
 export class OdptPoller {
   private snapshot: OdptSnapshot | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -204,9 +194,7 @@ export class OdptPoller {
         });
       }
     }
-    // ---------------------------------------
-    // keep previous snapshot on total failure
-    // ---------------------------------------
+    // 📌 keep previous snapshot on total failure
     if (!anyOk) return this.snapshot;
     this.snapshot = { ok: true, fetchedAt: new Date().toISOString(), lines };
     this.opts.onSnapshot?.(this.snapshot);
@@ -294,9 +282,7 @@ export class LinkageService {
       try {
         out.push(JSON.parse(r.payload_json) as AtlasEvent);
       } catch {
-        // ---------------------------------------------------
-        // Corrupt rows are skipped; the next poll re-fetches.
-        // ---------------------------------------------------
+        // 📌 Corrupt rows are skipped; the next poll re-fetches.
       }
     }
     return out;
@@ -346,9 +332,7 @@ export class LinkageService {
     }
   }
 
-  // ------------------------------------------------------------
-  // Digest only: counts and kinds. This is all that rides on sync.
-  // ------------------------------------------------------------
+  // 📌 Digest only: counts and kinds. This is all that rides on sync.
   summary(): LinkageSummary {
     const snap = this.odptSnapshot();
     const digest = this.atlas.digest();

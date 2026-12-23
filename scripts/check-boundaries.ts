@@ -1,11 +1,9 @@
-// ------------------------------------------------------------
-// Enforced module boundaries (see DESIGN.md):
+// 📌 Enforced module boundaries (see DESIGN.md):
 // - packages/contracts imports nothing from hub/web/tools.
 // - hub domain imports only contracts + hub domain (pure logic, no infra).
 // - hub infra imports contracts + domain + infra, never app/main.
 // - apps/web imports only contracts (and its own files / npm deps).
 // - tools/parity may import contracts + hub (it is a test harness).
-// ------------------------------------------------------------
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -57,9 +55,7 @@ for (const area of areas) {
       else if (spec.startsWith('.')) {
         const resolved = join(file, '..', spec);
         target = areaOf(resolved + '.ts') ?? areaOf(resolved);
-        // ------------------
-        // npm / bun builtins
-        // ------------------
+        // 🎨 npm / bun builtins
       } else continue;
       if (target && !area.allowed.includes(target)) {
         violations.push(

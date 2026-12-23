@@ -78,29 +78,17 @@ class OutboxTest {
     @Test fun samplingPolicy() {
         val base = pt(100_000)
         assertTrue(SamplingPolicy.accept(null, base, null))
-        // ----------------------------------
-        // Moved >=50 m: accept even if soon.
-        // ----------------------------------
+        // 📌 Moved >=50 m: accept even if soon.
         assertTrue(SamplingPolicy.accept(base, pt(105_000), 60.0))
-        // ---------------------------------------------
-        // Barely moved and heartbeat not reached: drop.
-        // ---------------------------------------------
+        // 📌 Barely moved and heartbeat not reached: drop.
         assertFalse(SamplingPolicy.accept(base, pt(130_000), 10.0))
-        // -----------------------------------------
-        // Heartbeat: accept regardless of distance.
-        // -----------------------------------------
+        // 📌 Heartbeat: accept regardless of distance.
         assertTrue(SamplingPolicy.accept(base, pt(161_000), 0.0))
-        // ------------------------------------------------
-        // Poor accuracy dropped while a recent fix exists.
-        // ------------------------------------------------
+        // 📌 Poor accuracy dropped while a recent fix exists.
         assertFalse(SamplingPolicy.accept(base, pt(130_000, acc = 500.0), 100.0))
-        // ------------------------------------------------
-        // Poor accuracy accepted when nothing for a while.
-        // ------------------------------------------------
+        // 📌 Poor accuracy accepted when nothing for a while.
         assertTrue(SamplingPolicy.accept(base, pt(200_000, acc = 500.0), 100.0))
-        // -----------------------------------------------
-        // Poor accuracy as the very first fix is dropped.
-        // -----------------------------------------------
+        // 📌 Poor accuracy as the very first fix is dropped.
         assertFalse(SamplingPolicy.accept(null, pt(100_000, acc = 500.0), null))
     }
 }

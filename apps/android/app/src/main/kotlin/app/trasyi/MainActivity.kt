@@ -84,9 +84,7 @@ private fun TrasyiRoot(appState: AppState) {
     val state by appState.state.collectAsState()
     val context = LocalContext.current
 
-    // ---------------------------------------------------------
-    // Foreground polling (SSE is deferred; see docs/PARITY.md).
-    // ---------------------------------------------------------
+    // 📌 Foreground polling (SSE is deferred; see docs/PARITY.md).
     LaunchedEffect(state.loggedIn) {
         if (!state.loggedIn) return@LaunchedEffect
         while (true) {

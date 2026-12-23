@@ -6,13 +6,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-// ------------------------------------------------------------
-// v3 hub client. Transport is pluggable for tests; the default is
+// 🧪 v3 hub client. Transport is pluggable for tests; the default is
 // HttpURLConnection (no third-party HTTP stack). Tokens and coordinates
 // are never logged. Refresh rotation: the newest pair is persisted via
 // [SessionStore.save] before it is used, because reusing an old refresh
 // token revokes the whole family (docs/CLIENT_CONTRACT.md).
-// ------------------------------------------------------------
 interface SessionStore {
     fun load(): IssuedSession?
     fun save(session: IssuedSession)
@@ -71,9 +69,7 @@ class UrlConnectionTransport(
 sealed interface HubResult<out T> {
     data class Success<T>(val value: T) : HubResult<T>
 
-    // ------------------------------------------------------------
-    // Hub answered with an error envelope (or an unparseable error body).
-    // ------------------------------------------------------------
+    // 📌 Hub answered with an error envelope (or an unparseable error body).
     data class ApiError(
         val status: Int,
         val code: String,
@@ -82,9 +78,7 @@ sealed interface HubResult<out T> {
         val retryAfterMs: Long? = null,
     ) : HubResult<Nothing>
 
-    // -----------------------------------------------------------
-    // No usable answer: offline, timeout, malformed success body.
-    // -----------------------------------------------------------
+    // 📌 No usable answer: offline, timeout, malformed success body.
     data class NetworkError(val message: String) : HubResult<Nothing>
 }
 
@@ -98,9 +92,7 @@ class HubClient(
             ContractJson.decodeFromString(Discovery.serializer(), it)
         }
 
-    // ------------------------------------------------------------
-    // Password is used only here and never stored. Persists the session.
-    // ------------------------------------------------------------
+    // 📌 Password is used only here and never stored. Persists the session.
     fun registerDevice(password: String, deviceName: String): HubResult<IssuedSession> {
         val body = ContractJson.encodeToString(DeviceRegisterRequest(password, deviceName))
         val result = request("POST", "/api/v3/auth/device", body, auth = false) {
@@ -156,11 +148,9 @@ class HubClient(
             auth = true,
         ) { ContractJson.decodeFromString(RidingResponse.serializer(), it) }
 
-    // ------------------------------------------------------------
-    // Upload one outbox batch. A fresh idempotency key per distinct batch;
+    // 📌 Upload one outbox batch. A fresh idempotency key per distinct batch;
     // callers retrying the *same* batch after a network error should pass
     // the same [idempotencyKey] so the hub replays instead of duplicating.
-    // ------------------------------------------------------------
     fun uploadBatch(
         points: List<LocationPoint>,
         idempotencyKey: String = UUID.randomUUID().toString(),
@@ -175,10 +165,8 @@ class HubClient(
         ) { ContractJson.decodeFromString(LocationsBatchResponse.serializer(), it) }
     }
 
-    // ------------------------------------------------------------
-    // Replay one queued command entry (offline outbox). The stored body is
+    // 📌 Replay one queued command entry (offline outbox). The stored body is
     // the exact request JSON captured when the user acted.
-    // ------------------------------------------------------------
     fun sendCommand(entry: OutboxEntry, idempotencyKey: String): HubResult<RidingResponse> {
         val headers = mapOf("Idempotency-Key" to idempotencyKey)
         return when (entry.kind) {
@@ -198,9 +186,7 @@ class HubClient(
         }
     }
 
-    // ------------------
-    // internals
-    // ------------------
+    // 📌 internals
 
     private fun <T> request(
         method: String,
@@ -216,9 +202,7 @@ class HubClient(
             is RawOutcome.Answered -> first.response
         }
         if (auth && response.status == 401) {
-            // --------------------------------------
-            // One refresh + one retry, per contract.
-            // --------------------------------------
+            // 📌 One refresh + one retry, per contract.
             when (val refreshed = refreshSession()) {
                 is HubResult.Success -> {
                     val second = rawRequest(method, path, body, auth = true, extraHeaders)
@@ -276,10 +260,8 @@ class HubClient(
         val decoded = decode(response) {
             ContractJson.decodeFromString(IssuedSession.serializer(), it)
         }
-        // ------------------------------------------------------------
-        // Persist the rotated pair before anyone uses it. On a definitive
+        // 📌 Persist the rotated pair before anyone uses it. On a definitive
         // 401 the family is gone; clear so the UI returns to login.
-        // ------------------------------------------------------------
         if (decoded is HubResult.Success) sessions.save(decoded.value)
         if (decoded is HubResult.ApiError && decoded.status == 401) sessions.clear()
         return decoded

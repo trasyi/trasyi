@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
-// API client. Auth is the httpOnly cookie set by the hub; no token is
+// 🌐 API client. Auth is the httpOnly cookie set by the hub; no token is
 // ever stored in localStorage/sessionStorage.
-// ------------------------------------------------------------
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     ...init,

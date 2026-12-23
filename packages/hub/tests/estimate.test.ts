@@ -9,9 +9,7 @@ import { jst } from './helpers.ts';
 
 const est = new Estimator();
 const DATE = '2026-11-25';
-// ------------------------------------------------------------
-// Sample timetable trains (synthetic, bundled) + pattern fallback.
-// ------------------------------------------------------------
+// 📌 Sample timetable trains (synthetic, bundled) + pattern fallback.
 const TRAIN_IN: EstimateTrainInput = {
   dir: 'inbound',
   dep: '17:07',
@@ -115,34 +113,24 @@ describe('line delay fallback', () => {
   });
 
   test('incident station nearby -> factor 0.9, 5-min rounding', () => {
-    // -----------------------------------------------------
-    // 17:40 inbound: scheduled position is around Kumagaya.
-    // -----------------------------------------------------
+    // 📌 17:40 inbound: scheduled position is around Kumagaya.
     const r = est.lineDelayFallback(TRAIN_IN, 17 * 60 + 50, LINE_DELAY_KUMAGAYA);
     expect(r.maxDelay).toBe(10);
-    // ----------------------
-    // round(10*0.9/5)*5 = 10
-    // ----------------------
+    // 📌 round(10*0.9/5)*5 = 10
     expect(r.minutes).toBe(10);
     expect(r.reason).toContain('路線全体の最大10分からの推測');
   });
 
   test('unknown incident -> factor 0.6', () => {
     const r = est.lineDelayFallback(TRAIN_IN, 1060, LINE_DELAY_UNKNOWN);
-    // ---------------------
-    // round(10*0.6/5)*5 = 5
-    // ---------------------
+    // 📌 round(10*0.6/5)*5 = 5
     expect(r.minutes).toBe(5);
   });
 
   test('incident already passed -> factor 0.3', () => {
-    // ------------------------------------------------------------
-    // Outbound 07:40 is well past Takasaki (departed 07:12 from Takasaki).
-    // ------------------------------------------------------------
+    // 📌 Outbound 07:40 is well past Takasaki (departed 07:12 from Takasaki).
     const r = est.lineDelayFallback(TRAIN_OUT, 460, LINE_DELAY_TAKASAKI);
-    // ---------------------
-    // round(15*0.3/5)*5 = 5
-    // ---------------------
+    // 📌 round(15*0.3/5)*5 = 5
     expect(r.minutes).toBe(5);
   });
 });

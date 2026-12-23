@@ -1,14 +1,10 @@
-// ------------------------------------------------------------
 // @trasyi/contracts — the single source of truth shared by hub, web, and
 // (from Stage 2) the Android client: API shapes, validation helpers, and
 // the canonical static line dataset. No runtime dependencies, no I/O.
-// ------------------------------------------------------------
 import lineJson from '../data/line.json' with { type: 'json' };
 import sampleTimetableJson from '../data/sample-timetable.json' with { type: 'json' };
 
-// ------------------------------------------------------------
-// Static line data (canonical: data/line.json; see scripts/generate-data.ts)
-// ------------------------------------------------------------
+// 📌 Static line data (canonical: data/line.json; see scripts/generate-data.ts)
 
 export interface Station {
   name: string;
@@ -19,9 +15,7 @@ export interface Station {
 
 export interface TimetableStop {
   name: string;
-  // ------------------------------------------------------------
-  // Minutes since midnight JST; intermediate = departure, terminus = arrival.
-  // ------------------------------------------------------------
+  // 📌 Minutes since midnight JST; intermediate = departure, terminus = arrival.
   minutes: number;
 }
 
@@ -59,12 +53,10 @@ export interface LineData {
 
 export const lineData = lineJson as LineData;
 
-// ------------------------------------------------------------
-// Timetable import format (operator-supplied; never committed with real
+// 📌 Timetable import format (operator-supplied; never committed with real
 // data). The hub loads this from TRASYI_TIMETABLE_PATH, or falls back to
 // the bundled synthetic sample below. `sample: true` must be shown in
 // every UI surface that displays these times.
-// ------------------------------------------------------------
 export interface TimetableFile {
   version: 1;
   sample?: boolean;
@@ -80,9 +72,7 @@ export interface TimetableValidation {
   errors: string[];
 }
 
-// -----------------------------------------------------
-// Validate an unknown value as a timetable import file.
-// -----------------------------------------------------
+// 📌 Validate an unknown value as a timetable import file.
 export function validateTimetableFile(
   raw: unknown,
   stationNames: ReadonlySet<string>,
@@ -140,12 +130,10 @@ export function validateTimetableFile(
   return { ok: errors.length === 0, trains, errors };
 }
 
-// ------------------------------------------------------------
-// Convert a legacy timetable container into the import format. Accepts
+// 📌 Convert a legacy timetable container into the import format. Accepts
 // the previous line-data shape ({timetable: [...]}), an import file
 // ({version: 1, trains: [...]}), {trains: [...]}, or a bare train array.
 // Conversion only: the caller owns the data and its rights.
-// ------------------------------------------------------------
 export function convertLegacyTimetable(raw: unknown): TimetableFile {
   const trains = Array.isArray(raw)
     ? raw
@@ -161,9 +149,7 @@ export function convertLegacyTimetable(raw: unknown): TimetableFile {
   return { version: 1, trains: trains as TimetableTrain[] };
 }
 
-// ------------------------------------------------------------
-// Direction semantics: inbound = first station (km 0) -> last; outbound = reverse.
-// ------------------------------------------------------------
+// 📌 Direction semantics: inbound = first station (km 0) -> last; outbound = reverse.
 export function patternKeyForType(type: string): PatternKey {
   if (type.includes('特急')) return 'limited';
   if (type.includes('特別快速')) return 'special';
@@ -178,9 +164,7 @@ export const PATTERN_LABELS: Record<PatternKey, string> = {
   limited: '特急',
 };
 
-// --------------------------
-// API shapes (v3-compatible)
-// --------------------------
+// 🌐 API shapes (v3-compatible)
 
 export interface ApiError {
   ok: false;
@@ -315,11 +299,9 @@ export type Estimate = TrainEstimate | GpsOnlyEstimate;
 
 export type LineStatusKind = 'normal' | 'delay' | 'suspended' | 'other' | 'unknown';
 
-// ------------------------------------------------------------
-// Outbound link to an official information page. Trasyi never fetches
+// 🏗️ Outbound link to an official information page. Trasyi never fetches
 // Yahoo!路線情報 / JR East pages (their terms prohibit secondary/saved
 // use); it only links to them for the user to open.
-// ------------------------------------------------------------
 export interface OfficialLink {
   kind: 'jr-east' | 'yahoo-transit' | 'jr-delay-certificate';
   label: string;
@@ -329,9 +311,7 @@ export interface OfficialLink {
 export interface LineResult {
   id: string;
   name: string;
-  // ------------------------------------------------------------
-  // Always false: no source is fetched; status is honestly unknown.
-  // ------------------------------------------------------------
+  // 📌 Always false: no source is fetched; status is honestly unknown.
   ok: boolean;
   status: LineStatusKind;
   statusText: string;
@@ -350,14 +330,12 @@ export interface TrainInfoResult {
   fetchedAt: string | null;
 }
 
-// ------------------------------------------------------------
-// Linkage digest that may ride on sync: counts/kinds only, never bodies.
+// 📌 Linkage digest that may ride on sync: counts/kinds only, never bodies.
 // ODPT attribution required by the basic-license use guideline
 // (https://developer.odpt.org/terms/data_basic_use_guideline.html):
 // state the provider, that accuracy/integrity is not guaranteed, show
 // the data generation time (dc:date) with dynamic data, and give a
 // developer inquiry contact so users do not contact operators directly.
-// ------------------------------------------------------------
 export interface OdptAttribution {
   provider: string;
   notice: string;
@@ -406,11 +384,9 @@ export interface SyncPayload {
   linkage?: LinkageSummary;
 }
 
-// ------------------------------------------------------------
-// Share payload boundary: station/km position only. Raw coordinates,
+// 📌 Share payload boundary: station/km position only. Raw coordinates,
 // announcement records, location history, and linkage bodies must never
 // appear here (mechanically asserted by tools/parity and hub tests).
-// ------------------------------------------------------------
 export interface SharePayload {
   ok: true;
   serverTime: number;
@@ -426,9 +402,7 @@ export interface SharePayload {
   line: unknown;
 }
 
-// ------------------------------------------------------------
-// Validation helpers (runtime boundary checks, shared by hub routes)
-// ------------------------------------------------------------
+// 📌 Validation helpers (runtime boundary checks, shared by hub routes)
 
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -452,9 +426,7 @@ export function isValidDateString(v: unknown): v is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
 }
 
-// ------------------------------------------------------------
-// "H:MM" / "HH:MM", optionally prefixed with 翌 (next day, +24h).
-// ------------------------------------------------------------
+// 📌 "H:MM" / "HH:MM", optionally prefixed with 翌 (next day, +24h).
 export function isValidTimeString(v: unknown): v is string {
   return typeof v === 'string' && /^翌?\d{1,2}:\d{2}$/.test(v) && timeToMinutes(v) !== null;
 }
@@ -482,9 +454,7 @@ export function minutesToTime(mins: number): string {
   return `${h}:${String(min).padStart(2, '0')}`;
 }
 
-// ------------------------------------------------------------
-// JST minutes since midnight (fractional), host-TZ independent.
-// ------------------------------------------------------------
+// 📌 JST minutes since midnight (fractional), host-TZ independent.
 export function nowMinutesJst(nowMs: number): number {
   const jst = new Date(nowMs + 9 * 3600 * 1000);
   return (

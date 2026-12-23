@@ -18,9 +18,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-// ------------------------------------------------------------
-// Non-secret settings. No default hub URL: the owner configures it.
-// ------------------------------------------------------------
+// ⚙️ Non-secret settings. No default hub URL: the owner configures it.
 class Prefs(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("trasyi-settings", Context.MODE_PRIVATE)
@@ -45,9 +43,7 @@ class Prefs(context: Context) {
         get() = prefs.getString(KEY_TO, "") ?: ""
         set(value) = prefs.edit().putString(KEY_TO, value).apply()
 
-    // ------------------------------------------------------------
-    // Random per-install id for idempotency keys (not a device identifier).
-    // ------------------------------------------------------------
+    // 📌 Random per-install id for idempotency keys (not a device identifier).
     val clientId: String
         get() {
             val existing = prefs.getString(KEY_CLIENT_ID, null)
@@ -67,12 +63,10 @@ class Prefs(context: Context) {
     }
 }
 
-// ------------------------------------------------------------
-// Session tokens encrypted at rest with an Android Keystore AES-256-GCM
+// 📌 Session tokens encrypted at rest with an Android Keystore AES-256-GCM
 // key (the previous client stored them in plain SharedPreferences).
 // Saves are synchronous (commit) so a rotated refresh pair is durable
 // before it is used — reusing an old refresh token revokes the family.
-// ------------------------------------------------------------
 class EncryptedSessionStore(context: Context) : SessionStore {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("trasyi-session", Context.MODE_PRIVATE)
@@ -90,10 +84,8 @@ class EncryptedSessionStore(context: Context) : SessionStore {
             val plain = cipher.doFinal(Base64.decode(ctB64, Base64.NO_WRAP))
             ContractJson.decodeFromString(IssuedSession.serializer(), plain.toString(Charsets.UTF_8))
         } catch (e: Exception) {
-            // -----------------------------------------------------------
-            // Key invalidated (lock-screen change etc.): session is gone,
+            // 📌 Key invalidated (lock-screen change etc.): session is gone,
             // the user logs in again. Never fall back to plaintext.
-            // -----------------------------------------------------------
             clear()
             null
         }

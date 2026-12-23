@@ -1,6 +1,4 @@
-// --------------------------------------------------------
-// Fixed-window per-key rate limiter (single-node premise).
-// --------------------------------------------------------
+// 📌 Fixed-window per-key rate limiter (single-node premise).
 export class RateLimiter {
   private buckets = new Map<string, { windowStart: number; count: number }>();
   constructor(private readonly windowMs = 60_000) {}

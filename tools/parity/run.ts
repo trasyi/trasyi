@@ -1,12 +1,10 @@
-// ------------------------------------------------------------
-// Output-comparison parity harness (Phase 5 style): fixed fixture inputs
+// 📌 Output-comparison parity harness (Phase 5 style): fixed fixture inputs
 // are fed through the new hub and the resulting fields are compared
 // against the expected v3 contract values. Intentional differences from
 // the previous implementation are recorded in INTENTIONAL_DIFFERENCES
 // with reasons; privacy assertions run on every share/sync payload.
 //
-// Run: bun run parity
-// ------------------------------------------------------------
+// 💡 Run: bun run parity
 import { createApp } from '../../packages/hub/src/app.ts';
 import { loadConfig } from '../../packages/hub/src/infra/config.ts';
 
@@ -112,10 +110,8 @@ export async function runParity(): Promise<{ checks: Check[]; passed: number; fa
   );
   const token = reg.json.accessToken as string;
 
-  // ------------------------------------------------------------
-  // Riding window relative to now (JST) so the harness is deterministic
+  // 📌 Riding window relative to now (JST) so the harness is deterministic
   // at any wall-clock time: departed 10 minutes ago, arriving in 60.
-  // ------------------------------------------------------------
   const jst = new Date(Date.now() + 9 * 3600 * 1000);
   const hhmm = (d: Date) => d.toISOString().slice(11, 16);
   const dep = hhmm(new Date(jst.getTime() - 10 * 60 * 1000));

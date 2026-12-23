@@ -43,9 +43,7 @@ describe('contracts', () => {
     for (const pattern of Object.values(lineData.stopPatterns)) {
       for (const name of pattern) expect(names.has(name)).toBe(true);
     }
-    // ------------------------------------------------------------
-    // No real timetable is bundled; only the labeled synthetic sample.
-    // ------------------------------------------------------------
+    // 📌 No real timetable is bundled; only the labeled synthetic sample.
     expect('timetable' in lineData).toBe(false);
     expect(sampleTimetable.sample).toBe(true);
     expect(sampleTimetable.label).toContain('サンプル');

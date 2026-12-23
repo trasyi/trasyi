@@ -17,9 +17,7 @@ describe('config', () => {
     expect(() => loadConfig({ TRASYI_SHARING_ENABLED: 'maybe' })).toThrow();
     expect(() => loadConfig({ TRASYI_LINKAGE_ENABLED: 'true' })).toThrow();
     expect(() => loadConfig({ TRASYI_ODPT_ENABLED: 'true' })).toThrow();
-    // ------------------------------------------------------------
-    // ODPT also requires the developer inquiry contact (guideline).
-    // ------------------------------------------------------------
+    // 🎨 ODPT also requires the developer inquiry contact (guideline).
     expect(() => loadConfig({ TRASYI_ODPT_ENABLED: 'true', TRASYI_ODPT_TOKEN: 'x' })).toThrow();
     expect(
       loadConfig({

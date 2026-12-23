@@ -10,11 +10,9 @@ import org.junit.Test
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 
-// ------------------------------------------------------------
-// Real-socket integration test against a stub hub implementing the v3
+// 🧪 Real-socket integration test against a stub hub implementing the v3
 // contract shapes: discovery, device registration, 401 -> refresh
 // rotation -> retry, batch upload ack, sync, error envelope, 429.
-// ------------------------------------------------------------
 class HubClientStubTest {
     private lateinit var server: HttpServer
     private lateinit var base: String
@@ -155,10 +153,8 @@ class HubClientStubTest {
 
     @Test fun expiredAccessRefreshesOnceAndPersistsRotation() {
         client.registerDevice("correct", "test-device")
-        // ------------------------------------------------------------
-        // Simulate server-side expiry: hub now expects a different token,
+        // 📌 Simulate server-side expiry: hub now expects a different token,
         // so the next sync 401s, refreshes (rotating), and retries.
-        // ------------------------------------------------------------
         currentAccess = "access-rotated-elsewhere"
         val savesBefore = sessions.saves
         val sync = client.sync(7)

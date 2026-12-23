@@ -23,9 +23,7 @@ class HubUrlTest {
         )
         assertTrue(validateHubUrl("http://localhost:8787", true) is HubUrlResult.Ok)
         assertTrue(validateHubUrl("http://10.0.2.2:8787", true) is HubUrlResult.Ok)
-        // ------------------------------------------------------------
-        // Private-network hubs must use HTTPS; cleartext stays on-device.
-        // ------------------------------------------------------------
+        // 🌐 Private-network hubs must use HTTPS; cleartext stays on-device.
         assertTrue(validateHubUrl("http://192.168.1.10:8787", true) is HubUrlResult.Invalid)
         assertTrue(validateHubUrl("http://myhost.local:8787", true) is HubUrlResult.Invalid)
         assertTrue(validateHubUrl("http://" + "100.64" + ".1.2:8787", true) is HubUrlResult.Invalid)

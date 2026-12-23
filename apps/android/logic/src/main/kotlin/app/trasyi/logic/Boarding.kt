@@ -14,9 +14,7 @@ fun jstMinutesOfDay(nowMs: Long): Double {
     return t.hour * 60.0 + t.minute + t.second / 60.0
 }
 
-// ------------------------------------------------------------
-// "H:MM" / "HH:MM", optionally 翌-prefixed (next day, +24h). Null if invalid.
-// ------------------------------------------------------------
+// 📌 "H:MM" / "HH:MM", optionally 翌-prefixed (next day, +24h). Null if invalid.
 fun timeToMinutes(t: String): Int? {
     val m = Regex("^(翌)?(\\d{1,2}):(\\d{2})$").matchEntire(t.trim()) ?: return null
     val h = m.groupValues[2].toInt()
@@ -39,9 +37,7 @@ val PATTERN_LABELS = mapOf(
     "limited" to "特急",
 )
 
-// ------------------------------------------------------------
-// Train type label inferred from which stop pattern the stops match.
-// ------------------------------------------------------------
+// 🧩 Train type label inferred from which stop pattern the stops match.
 fun trainTypeLabel(data: LineData, train: TimetableTrain): String {
     val names = train.stops.map { it.name }
     for ((key, pattern) in data.stopPatterns) {
@@ -49,9 +45,7 @@ fun trainTypeLabel(data: LineData, train: TimetableTrain): String {
             return PATTERN_LABELS[key] ?: key
         }
     }
-    // ------------------------------------------------------------
-    // Subset of a pattern (short-turn working): label by the tightest match.
-    // ------------------------------------------------------------
+    // 🧪 Subset of a pattern (short-turn working): label by the tightest match.
     val nameSet = names.toSet()
     val candidates = data.stopPatterns.entries
         .filter { (_, pattern) -> pattern.toSet().containsAll(nameSet) }
@@ -76,11 +70,9 @@ data class BoardingChoice(
     )
 }
 
-// ------------------------------------------------------------
-// Direction semantics (packages/contracts): inbound = first station
+// 📌 Direction semantics (packages/contracts): inbound = first station
 // (km 0) -> last; outbound = reverse. For this line inbound is
 // 大宮 -> 高崎 (km increasing).
-// ------------------------------------------------------------
 fun directionFor(data: LineData, fromStation: String, toStation: String): String? {
     val from = data.stations.indexOfFirst { it.name == fromStation }
     val to = data.stations.indexOfFirst { it.name == toStation }
@@ -88,12 +80,10 @@ fun directionFor(data: LineData, fromStation: String, toStation: String): String
     return if (to > from) "inbound" else "outbound"
 }
 
-// ------------------------------------------------------------
-// Trains the user can board at [fromStation] heading to [toStation],
+// 📌 Trains the user can board at [fromStation] heading to [toStation],
 // departing at/after [nowMinutesJst] (with a small grace window so a train
 // at the platform still shows), soonest first. Trains that do not stop at
 // both stations are excluded.
-// ------------------------------------------------------------
 fun boardingChoices(
     data: LineData,
     fromStation: String,
@@ -124,9 +114,7 @@ fun boardingChoices(
         .take(limit)
 }
 
-// ------------------------------------------------------------
-// Validate the bundled dataset shape; returns problems (empty = ok).
-// ------------------------------------------------------------
+// 📌 Validate the bundled dataset shape; returns problems (empty = ok).
 fun validateLineData(data: LineData): List<String> {
     val problems = mutableListOf<String>()
     if (data.stations.size < 2) problems += "stations too few"

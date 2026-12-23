@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// Public-repo check: the tree must be publishable as-is.
+// 📌 Public-repo check: the tree must be publishable as-is.
 // Fails on secret material, keystores, tailnet/private addresses, and
 // credential-looking assignments. Reports file + category only, never values.
-// ------------------------------------------------------------
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 

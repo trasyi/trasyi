@@ -122,9 +122,7 @@ export interface HubEvent {
   createdAt: number;
 }
 
-// ---------------------------------------------------------
-// Persisted event log: the sync cursor is the max event id.
-// ---------------------------------------------------------
+// 📌 Persisted event log: the sync cursor is the max event id.
 export class EventLog {
   private listeners = new Set<(ev: HubEvent) => void>();
   constructor(private readonly db: Db) {}
@@ -139,9 +137,7 @@ export class EventLog {
       try {
         listener(ev);
       } catch {
-        // ------------------------------------------------
-        // A broken SSE listener must not break the writer.
-        // ------------------------------------------------
+        // 📌 A broken SSE listener must not break the writer.
       }
     }
     return ev;

@@ -1,11 +1,9 @@
-// ------------------------------------------------------------
-// Validate the canonical static datasets (packages/contracts/data/line.json
+// 📌 Validate the canonical static datasets (packages/contracts/data/line.json
 // station/pattern data with N02-derived coordinates, plus the synthetic
 // sample timetable) and emit the distributable copy consumed by non-TS
 // clients (Android). Hub and web import the same JSON through
 // @trasyi/contracts. Real timetable data is never bundled: the hub loads
 // an operator-supplied file or this labeled sample.
-// ------------------------------------------------------------
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

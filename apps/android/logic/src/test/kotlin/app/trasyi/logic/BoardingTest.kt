@@ -57,25 +57,17 @@ class BoardingTest {
 
     @Test fun choicesFilterDirectionStopsAndTime() {
         val data = sampleData()
-        // ------------------------------------------------------------
-        // At 7:05 from 上尾: only the 7:00 local stops there (grace window).
-        // ------------------------------------------------------------
+        // 📌 At 7:05 from 上尾: only the 7:00 local stops there (grace window).
         val fromAgeo = boardingChoices(data, "上尾", "高崎", nowMinutesJst = 425.0)
         assertEquals(1, fromAgeo.size)
         assertEquals("普通", fromAgeo[0].typeLabel)
-        // ---------------------------------------------
-        // From 大宮 both inbound trains, soonest first.
-        // ---------------------------------------------
+        // 🤖 From 大宮 both inbound trains, soonest first.
         val fromOmiya = boardingChoices(data, "大宮", "熊谷", nowMinutesJst = 415.0)
         assertEquals(listOf(420.0, 430.0), fromOmiya.map { it.depMinutes })
         assertEquals("快速アーバン", fromOmiya[1].typeLabel)
-        // ---------------------------
-        // After last departure: none.
-        // ---------------------------
+        // 📌 After last departure: none.
         assertTrue(boardingChoices(data, "大宮", "高崎", nowMinutesJst = 600.0).isEmpty())
-        // ------------------
-        // Request shape.
-        // ------------------
+        // 📌 Request shape.
         val req = fromOmiya[0].toRequest("2026-12-12")
         assertEquals(RidingRequest("2026-12-12", "inbound", "7:00", "7:45", "普通"), req)
     }
@@ -90,10 +82,8 @@ class BoardingTest {
     }
 
     @Test fun bundledDatasetIsValidWhenPresent() {
-        // ------------------------------------------------------------
-        // In the monorepo, validate the real generated dataset. Skipped
+        // 📌 In the monorepo, validate the real generated dataset. Skipped
         // (not failed) when tests run outside the repo layout.
-        // ------------------------------------------------------------
         val candidates = listOf(
             File("../../packages/contracts/dist/line-data.json"),
             File("../../../packages/contracts/dist/line-data.json"),
@@ -102,16 +92,12 @@ class BoardingTest {
         val file = candidates.firstOrNull { it.isFile } ?: return
         val data = parseLineData(file.readText())
         assertEquals(19, data.stations.size)
-        // ------------------------------------------------------------
-        // Bundled timetable is the labeled synthetic sample, never real data.
-        // ------------------------------------------------------------
+        // 📌 Bundled timetable is the labeled synthetic sample, never real data.
         assertTrue(data.timetableMeta.sample)
         assertTrue(data.timetableMeta.label.contains("サンプル"))
         assertTrue(data.timetable.isNotEmpty())
         assertEquals(emptyList<String>(), validateLineData(data))
-        // --------------------------------------------------------
-        // Every train gets a type label; boarding from 大宮 works.
-        // --------------------------------------------------------
+        // 🧩 Every train gets a type label; boarding from 大宮 works.
         val choices = boardingChoices(data, "大宮", "高崎", nowMinutesJst = 0.0, limit = 200)
         assertTrue(choices.isNotEmpty())
         assertTrue(choices.all { it.typeLabel.isNotEmpty() })

@@ -55,12 +55,10 @@ data class UiState(
     val odpt: app.trasyi.logic.OdptResponse? = null,
 )
 
-// ------------------------------------------------------------
-// Single state holder for the app (survives rotation via Application).
+// 🔄 Single state holder for the app (survives rotation via Application).
 // All hub I/O runs on Dispatchers.IO; offline writes go to the unified
 // outbox and replay in order. Coordinates/tokens are never logged and
 // never shown in the UI.
-// ------------------------------------------------------------
 class AppState(private val app: Application) {
     val prefs = Prefs(app)
     private val sessions = EncryptedSessionStore(app)
@@ -70,9 +68,7 @@ class AppState(private val app: Application) {
     private var flushAttempt = 0
     private var retryJob: Job? = null
 
-    // ------------------------------------------------------------
-    // Bundled dataset (sample timetable) until the hub timetable loads.
-    // ------------------------------------------------------------
+    // 📌 Bundled dataset (sample timetable) until the hub timetable loads.
     @Volatile
     var hubTimetable: app.trasyi.logic.TimetableResponse? = null
         private set
@@ -114,9 +110,7 @@ class AppState(private val app: Application) {
 
     private fun showMessage(message: String) = _state.update { it.copy(message = message) }
 
-    // ------------------
-    // auth
-    // ------------------
+    // 📌 auth
 
     fun login(hubUrlRaw: String, password: String, deviceName: String, allowCleartext: Boolean) {
         val validated = validateHubUrl(hubUrlRaw, allowCleartext)
@@ -177,17 +171,13 @@ class AppState(private val app: Application) {
         }
     }
 
-    // ------------------
-    // sync
-    // ------------------
+    // 📌 sync
 
     fun refreshSync() {
         val hub = client() ?: return
         scope.launch {
             val cursor = _state.value.sync?.cursor
-            // ------------------------------------------------------------
-            // Timetable provenance: hub copy wins over the bundled sample.
-            // ------------------------------------------------------------
+            // 📌 Timetable provenance: hub copy wins over the bundled sample.
             withContext(Dispatchers.IO) { hub.odpt() }.let { od ->
                 if (od is HubResult.Success) _state.update { it.copy(odpt = od.value) }
             }
@@ -215,9 +205,7 @@ class AppState(private val app: Application) {
         }
     }
 
-    // ---------------------------------------------
-    // riding commands (direct, else queued offline)
-    // ---------------------------------------------
+    // 📌 riding commands (direct, else queued offline)
 
     fun setRiding(choice: BoardingChoice) {
         val request = choice.toRequest(jstDateString(System.currentTimeMillis()))
@@ -256,9 +244,7 @@ class AppState(private val app: Application) {
             showMessage("先にログインしてください")
             return
         }
-        // ------------------------------------------------------------
-        // If anything is already queued, keep order: enqueue behind it.
-        // ------------------------------------------------------------
+        // 📌 If anything is already queued, keep order: enqueue behind it.
         if (outbox.count() > 0) {
             enqueue(kind, bodyJson)
             flushOutbox()
@@ -278,24 +264,18 @@ class AppState(private val app: Application) {
         }
     }
 
-    // ------------------
-    // tracking / outbox
-    // ------------------
+    // 📌 tracking / outbox
 
     fun setTracking(on: Boolean) = _state.update { it.copy(tracking = on) }
 
-    // ------------------------------------------------
-    // Called by TrackingService for each accepted fix.
-    // ------------------------------------------------
+    // 📌 Called by TrackingService for each accepted fix.
     fun onLocationFix(point: LocationPoint, firstFix: Boolean) {
         _state.update { it.copy(lastFixAtMs = point.ts) }
         val now = System.currentTimeMillis()
         if (OutboxPolicy.validatePoint(point, now) != null) return
         scope.launch(Dispatchers.IO) {
-            // -----------------------------------------------------
-            // First fix with no active ride starts GPS-only sharing
+            // 🚃 First fix with no active ride starts GPS-only sharing
             // (3 h TTL on the hub, refreshed by location batches).
-            // -----------------------------------------------------
             if (firstFix && _state.value.sync?.riding == null) {
                 val body = ContractJson.encodeToString(
                     GpsOnlyRequest(point.lat, point.lng, point.acc, point.ts),
@@ -345,9 +325,7 @@ class AppState(private val app: Application) {
                         }
                     }
                     if (points.size != step.entries.size) {
-                        // -------------------------------------------------
-                        // Unparseable entries can never succeed: drop them.
-                        // -------------------------------------------------
+                        // 📌 Unparseable entries can never succeed: drop them.
                         outbox.delete(step.entries.map { it.seq })
                         _state.update { it.copy(droppedCount = it.droppedCount + step.entries.size) }
                         continue
@@ -364,9 +342,7 @@ class AppState(private val app: Application) {
                             }.map { it.seq }
                             outbox.delete(deleteSeqs)
                             if (deleteSeqs.isEmpty()) {
-                                // -------------------------------------------
-                                // No progress: avoid a hot loop, retry later.
-                                // -------------------------------------------
+                                // 📌 No progress: avoid a hot loop, retry later.
                                 scheduleRetry(null)
                                 return
                             }

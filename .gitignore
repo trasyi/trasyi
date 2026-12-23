@@ -18,7 +18,7 @@ apps/android/keystore.properties
 
 apps/android/.kotlin/
 
-# Operator-supplied timetable data (never commit real timetable data)
+# 💡 Operator-supplied timetable data (never commit real timetable data)
 timetable.local.json
 *.timetable.local.json
 /data/

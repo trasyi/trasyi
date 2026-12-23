@@ -5,9 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// -----------------------------------------------
-// Night theme, consistent with the web dashboard.
-// -----------------------------------------------
+// 📌 Night theme, consistent with the web dashboard.
 private val NightColors = darkColorScheme(
     primary = Color(0xFFE8B34B),
     onPrimary = Color(0xFF1A1405),
