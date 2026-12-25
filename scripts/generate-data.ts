@@ -37,10 +37,7 @@ for (let i = 1; i < line.stations.length; i++) {
   if (line.stations[i]!.km <= line.stations[i - 1]!.km)
     problems.push(`station km not ascending at ${line.stations[i]!.name}`);
 }
-if (
-  line.stations.length > 0 &&
-  line.stations[line.stations.length - 1]!.km !== line.line.routeKm
-)
+if (line.stations.length > 0 && line.stations[line.stations.length - 1]!.km !== line.line.routeKm)
   problems.push('routeKm does not match last station km');
 if (line.meta.stationCoordinates.license !== 'CC BY 4.0')
   problems.push('station coordinate license must be recorded as CC BY 4.0');
