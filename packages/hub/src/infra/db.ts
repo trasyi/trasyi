@@ -94,6 +94,20 @@ export function openDb(path: string): Db {
       (r) => r.version,
     ),
   );
+  // 💡 新しい版で作られたDBを旧コードで開くと、知らないスキーマのまま
+  // 動き続けて壊すおそれがあるため、明示的に止める
+  const knownVersions = new Set(MIGRATIONS.map((migration) => migration.version));
+  if (knownVersions.size !== MIGRATIONS.length) {
+    throw new Error('duplicate migration version in code');
+  }
+  const newestKnown = Math.max(...knownVersions);
+  for (const version of applied) {
+    if (version > newestKnown) {
+      throw new Error(
+        `database schema version ${version} is newer than this build supports (${newestKnown})`,
+      );
+    }
+  }
   for (const migration of MIGRATIONS) {
     if (applied.has(migration.version)) continue;
     db.transaction(() => {

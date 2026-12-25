@@ -29,13 +29,18 @@ const sample = JSON.parse(
 };
 
 const problems: string[] = [];
+if (line.stations.length < 2) problems.push('line data must contain at least 2 stations');
+if (sample.trains.length === 0) problems.push('sample timetable must contain at least 1 train');
 const stationNames = new Set(line.stations.map((s) => s.name));
 if (stationNames.size !== line.stations.length) problems.push('duplicate station names');
 for (let i = 1; i < line.stations.length; i++) {
   if (line.stations[i]!.km <= line.stations[i - 1]!.km)
     problems.push(`station km not ascending at ${line.stations[i]!.name}`);
 }
-if (line.stations[line.stations.length - 1]!.km !== line.line.routeKm)
+if (
+  line.stations.length > 0 &&
+  line.stations[line.stations.length - 1]!.km !== line.line.routeKm
+)
   problems.push('routeKm does not match last station km');
 if (line.meta.stationCoordinates.license !== 'CC BY 4.0')
   problems.push('station coordinate license must be recorded as CC BY 4.0');

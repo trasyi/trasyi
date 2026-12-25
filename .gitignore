@@ -4,6 +4,10 @@ dist/
 *.db-wal
 *.db-shm
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 *.keystore
 *.jks
 .DS_Store

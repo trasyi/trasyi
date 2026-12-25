@@ -16,6 +16,11 @@ const areas: Array<{ dir: string; name: string; allowed: string[] }> = [
     name: 'hub-infra',
     allowed: ['contracts', 'hub-domain', 'hub-infra'],
   },
+  {
+    dir: 'packages/hub/src',
+    name: 'hub-app',
+    allowed: ['contracts', 'hub-domain', 'hub-infra', 'hub-app'],
+  },
   { dir: 'apps/web/src', name: 'web', allowed: ['contracts', 'web'] },
   {
     dir: 'tools/parity',
@@ -48,10 +53,12 @@ const violations: string[] = [];
 for (const area of areas) {
   for (const file of walk(join(root, area.dir))) {
     const text = readFileSync(file, 'utf8');
-    for (const m of text.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)) {
+    for (const m of text.matchAll(/(?:from|import|require)\s*\(?\s*["']([^"']+)["']/g)) {
       const spec = m[1]!;
       let target: string | null = null;
       if (spec === '@trasyi/contracts') target = 'contracts';
+      else if (spec === '@trasyi/hub') target = 'hub-app';
+      else if (spec === '@trasyi/web') target = 'web';
       else if (spec.startsWith('.')) {
         const resolved = join(file, '..', spec);
         target = areaOf(resolved + '.ts') ?? areaOf(resolved);
@@ -66,8 +73,9 @@ for (const area of areas) {
   }
 }
 
-if (violations.length > 0) {
-  console.error('Boundary violations:\n' + violations.join('\n'));
+const uniqueViolations = [...new Set(violations)];
+if (uniqueViolations.length > 0) {
+  console.error('Boundary violations:\n' + uniqueViolations.join('\n'));
   process.exit(1);
 }
 console.log('boundaries ok');

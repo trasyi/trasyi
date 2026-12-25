@@ -28,6 +28,19 @@ describe('config', () => {
     ).toBe(true);
   });
 
+  test('empty values fall back to safe defaults', () => {
+    const c = loadConfig({ TRASYI_HOST: '', TRASYI_LOG_LEVEL: ' ', TRASYI_DB: '' });
+    expect(c.host).toBe('127.0.0.1');
+    expect(c.logLevel).toBe('info');
+    expect(c.dbPath).toBe('./data/trasyi.sqlite');
+  });
+
+  test('non-decimal integers are rejected', () => {
+    expect(() => loadConfig({ TRASYI_PORT: '0x10' })).toThrow();
+    expect(() => loadConfig({ TRASYI_PORT: '1e3' })).toThrow();
+    expect(loadConfig({ TRASYI_PORT: ' 9000 ' }).port).toBe(9000);
+  });
+
   test('explicit opt-ins parse', () => {
     const c = loadConfig({ TRASYI_SHARING_ENABLED: 'true', TRASYI_PORT: '9000' });
     expect(c.sharingEnabled).toBe(true);
