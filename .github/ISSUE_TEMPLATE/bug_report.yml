@@ -1,32 +1,43 @@
-name: Bug report
-description: Something does not work as documented
+name: Bug report / バグ報告
+description: Report something that does not work as documented / ドキュメントどおりに動作しないものを報告する（1イシュー1話題。小さい話題ごとに分けてください）
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        **Do not include** real location traces, tokens, passwords, share
-        links, or your hub URL. Redact them; describe shapes, not values.
+        One issue per small topic. Split larger problems into separate issues.
+        イシューは小さい話題ごとに一つ作成してください。大きな問題は分けてください。
+        Never include real location traces, tokens, passwords, share links, or
+        personal hub URLs; redact them and describe shapes, not values.
+        実在の位置履歴、トークン、パスワード、共有リンク、個人のハブURLは
+        含めず、伏せてください。値ではなく形を説明してください。
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / 対象
+      options: [hub, web, Android, docs, other]
   - type: textarea
     id: what
     attributes:
-      label: What happened
+      label: Symptom / 症状
+      description: What happened? / 何が起きたか
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 再現手順
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: What you expected
-  - type: dropdown
-    id: component
-    attributes:
-      label: Component
-      options: [hub, web, Android, docs, other]
+      label: Expected behavior / 期待する動作
   - type: input
     id: version
     attributes:
-      label: Version or commit
+      label: Version or commit / バージョンまたはコミット
   - type: textarea
     id: logs
     attributes:
-      label: Logs (redacted excerpts only)
+      label: Logs (redacted excerpts only) / ログ（伏せ字済みの抜粋のみ）
