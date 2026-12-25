@@ -1,5 +1,7 @@
 # Security policy
 
+[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+
 Trasyi handles one person's live location. Security reports are taken
 seriously even though this is a personal/family tool.
 

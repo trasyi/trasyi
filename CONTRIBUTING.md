@@ -1,5 +1,7 @@
 # Contributing
 
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+
 Trasyi is a personal, single-owner tool. Contributions are welcome
 but the design premise stays: one owner, one node, one line, family
 share view. Features that need multi-tenancy, public sign-up, or
@@ -27,7 +29,7 @@ bun run verify:android  # Android logic tests, lint, debug APK
 - External data sources: respect their terms (docs/data-sources.md).
   Live fetching stays opt-in; do not add redistribution of fetched
   data.
-- Commits: English Conventional Commits, SSH-signed.
+- Commits: English Conventional Commits, GPG-signed.
 
 ## Pull requests
 

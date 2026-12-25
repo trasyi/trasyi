@@ -1,5 +1,7 @@
 # Trasyi
 
+[English](README.md) | [日本語](README.ja.md)
+
 Transit Real-time Awareness System Yielding Information — a personal,
 single-owner transit hub: riding state, GPS, and arrival estimation for
 one railway line (Takasaki Line, 19 stations), served to the owner
@@ -93,6 +95,17 @@ Loopback bind, sharing off, linkage/ODPT off,
 rate limiting on auth/share/public routes, security headers + CSP,
 structured JSON logging (never tokens or coordinates), env validation
 with [.env.example](.env.example).
+
+## Documentation
+
+- [DESIGN.md](DESIGN.md) — design rationale
+- [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md) — hub API contract for clients
+- [docs/PARITY.md](docs/PARITY.md) — parity status
+- [docs/data-sources.md](docs/data-sources.md) — external data sources and terms
+- [docs/publishing.md](docs/publishing.md) — publishing checklist
+- [apps/android/README.md](apps/android/README.md) — Android client
+
+These documents are currently in English only.
 
 ## License
 
