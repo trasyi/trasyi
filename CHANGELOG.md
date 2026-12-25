@@ -9,6 +9,8 @@ kept at the same version.
 
 ## [Unreleased]
 
+- CIに依存監査（`bun audit --audit-level=high`、ロックサイズ確認付き）を追加し、Dependabotのグループ化をminor/patchのみへ変更した（majorは個別PR）
+
 - Web推定表示に推定根拠（時刻表・車内放送・GPS等）と推定時刻、
   90秒を超えた推定の古さ警告、停車パターン推定の明示を追加した
 

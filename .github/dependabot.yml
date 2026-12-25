@@ -12,6 +12,9 @@ updates:
       bun-dependencies:
         patterns:
           - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
   # 📌 Android Gradle 依存（apps/android）
   - package-ecosystem: 'gradle'
     directory: '/apps/android'
@@ -24,6 +27,9 @@ updates:
       gradle-dependencies:
         patterns:
           - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
@@ -31,3 +37,10 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 3
+    groups:
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
