@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to Trasyi are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/), and versioning follows
+[Semantic Versioning](https://semver.org/). Tags are GPG-signed and named
+`vX.Y.Z` only; the version in the root `package.json` is canonical and the
+workspace packages (`apps/web`, `packages/contracts`, `packages/hub`) are
+kept at the same version.
+
+## [Unreleased]
+
+- バージョン管理を全リポジトリ共通の形へ統一し、このCHANGELOGと
+  CONTRIBUTINGのバージョン管理節を追加した。
+
+## [0.1.0]
+
+- 現在の版。本番切替の節目で初回Release（hub＋Web＋Android）を作成する。
