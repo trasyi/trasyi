@@ -16,7 +16,7 @@
     "dev:web": "cd apps/web && bun run dev",
     "generate:data": "bun run scripts/generate-data.ts",
     "parity": "bun run tools/parity/run.ts",
-    "test": "bun test packages/contracts packages/hub tools/parity",
+    "test": "bun test packages/contracts packages/hub tools/parity apps/web/tests",
     "typecheck": "tsc --noEmit -p tsconfig.json && cd apps/web && bun run typecheck",
     "verify": "bun run check-public && bun run check-tests && bun run check-boundaries && bun run typecheck && bun run test && bun run parity && bun run build:web",
     "verify:android": "bash scripts/verify-android.sh",

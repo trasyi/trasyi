@@ -51,6 +51,8 @@ export interface EstimateView {
   } | null;
   stops?: Array<{ name: string; eta: string; passed: boolean; next: boolean; dest: boolean }>;
   computedAt?: number;
+  source?: string;
+  routeSource?: string;
 }
 
 export interface SyncView {

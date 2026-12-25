@@ -11,6 +11,7 @@ import {
   type OdptInfo,
   type TimetableInfo,
 } from './api.ts';
+import { estimateBasisText, estimateFreshnessText } from './estimate-label.ts';
 import './styles.css';
 
 function usePolling<T>(
@@ -43,6 +44,9 @@ function EstimateCard({ estimate }: { estimate: EstimateView | null | undefined 
     return (
       <div>
         <p>GPS共有中{estimate.stale ? '（位置が古くなっています）' : ''}</p>
+        {estimateFreshnessText(estimate.computedAt, Date.now()) && (
+          <p className="muted">{estimateFreshnessText(estimate.computedAt, Date.now())}</p>
+        )}
         {estimate.position && (
           <p>
             現在位置: {estimate.position.km.toFixed(1)} km 地点
@@ -65,6 +69,13 @@ function EstimateCard({ estimate }: { estimate: EstimateView | null | undefined 
         {estimate.estimatedArrival ? ` ・ 到着見込み ${estimate.estimatedArrival}` : ''}
       </p>
       {estimate.nextStation && <p>次の停車駅: {estimate.nextStation}</p>}
+      {(estimateBasisText(estimate) || estimateFreshnessText(estimate.computedAt, Date.now())) && (
+        <p className="muted">
+          {[estimateBasisText(estimate), estimateFreshnessText(estimate.computedAt, Date.now())]
+            .filter(Boolean)
+            .join(' ・ ')}
+        </p>
+      )}
       {estimate.position && (
         <div className="progress" aria-label={`進捗 ${estimate.position.progressPct}%`}>
           <div style={{ width: `${Math.min(100, Math.max(0, estimate.position.progressPct))}%` }} />
