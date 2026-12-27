@@ -1,0 +1,9 @@
+.git
+node_modules
+**/node_modules
+apps/web/dist
+apps/android
+data
+*.env
+*.sqlite
+*.sqlite-*

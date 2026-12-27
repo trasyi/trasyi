@@ -1,0 +1,28 @@
+# 📌 Trasyi配置例（ポートは私有ネットワークのIPへ明示バインドする）
+services:
+  trasyi:
+    build: .
+    image: trasyi:0.1.0
+    container_name: trasyi
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    stop_grace_period: 30s
+    environment:
+      TZ: Asia/Tokyo
+    # 💡 初回だけTRASYI_OWNER_PASSWORDを設定し、起動後に外す
+    env_file: /etc/trasyi/trasyi.env
+    ports:
+      # 💡 127.0.0.1やtailnet IPなど、私有ネットワーク側だけに公開する
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - /var/lib/trasyi:/var/lib/trasyi
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

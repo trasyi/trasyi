@@ -9,6 +9,8 @@ kept at the same version.
 
 ## [Unreleased]
 
+- Docker配置（Dockerfile、.dockerignore、compose.example.yaml）を追加した。hubとWebを1コンテナで動かし、データはバインドマウント、公開ポートは私有ネットワークへの明示バインドのみを想定する
+
 - CIに依存監査（`bun audit --audit-level=high`、ロックサイズ確認付き）を追加し、Dependabotのグループ化をminor/patchのみへ変更した（majorは個別PR）
 
 - Web推定表示に推定根拠（時刻表・車内放送・GPS等）と推定時刻、

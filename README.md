@@ -51,6 +51,11 @@ first boot, after which the environment variable should be removed.
 Then open `/app`, log in, and register devices through the API
 (`POST /api/v3/auth/device`).
 
+Docker deployment (hub + web in one container) is also supported.
+Copy `compose.example.yaml`, bind the published port to loopback or a
+private-network address only, keep data on a bind mount, and set
+`TRASYI_OWNER_PASSWORD` in the env file for the first boot only.
+
 Verify everything (typecheck, tests, boundaries, public-repo scan,
 parity harness, web build):
 
