@@ -1,67 +1,38 @@
-# Publishing checklist
+# 公開チェックリスト
 
-State at preparation time: the rewrite history (this repository) is
-fresh, scanned, and public-ready; the repository is **not yet public**
-and publishing itself needs a separate owner decision.
+[English](publishing.en.md) | [日本語](publishing.md)
 
-## Critical: old history must not enter a public repository
+準備時点の状態: 書き直し履歴（本リポジトリ）は新規で、スキャン済み、公開可能です。リポジトリは**まだ公開されておらず**、公開自体には所有者の別途の判断が必要です。
 
-The previous implementation's history contains personal infrastructure
-information and a committed debug keystore. Therefore:
+## 重要: 旧履歴が公開リポジトリへ入ってはいけません
 
-- Do **not** keep a backup branch or tag of the old `main` in any
-  repository that becomes public — branches and tags are public with
-  the repository, including the keystore and personal endpoints.
-- Back the old history up to a **private** archive repository or a
-  local `git bundle` instead, and verify the public repository's
-  refs (`git ls-remote`) contain only the rewrite history before
-  flipping visibility.
-- If a public repository ever contained the old history, treat the
-  debug keystore and any credentials in it as compromised and rotate
-  them; deleting refs does not unpublish clones or caches.
+前実装の履歴には、個人のインフラ情報と、コミットされたデバッグkeystoreが含まれています。したがって:
 
-## Repository-side checks (done locally, re-run before publishing)
+- 公開されるいかなるリポジトリにも、旧 `main` のバックアップブランチやタグを**保持しない**でください。ブランチとタグはリポジトリとともに公開され、keystoreと個人エンドポイントも含まれます。
+- 代わりに旧履歴を**非公開**のアーカイブリポジトリまたはローカルの `git bundle` へバックアップし、公開リポジトリのref（`git ls-remote`）に書き直し履歴だけが含まれていることを、可視性を切り替える前に検証してください。
+- 公開リポジトリに旧履歴が含まれていたことがあれば、その中のデバッグkeystoreと資格情報は漏洩したものとして扱い、ローテーションしてください。refを削除してもクローンやキャッシュは非公開になりません。
 
-- [ ] `bun run verify` green (includes working-tree public scan)
-- [ ] `bash scripts/check-history.sh` green (full-history scan)
-- [ ] `bun run verify:android` green
-- [ ] README quickstart verified from a clean checkout
-- [x] docs/data-sources.md blockers resolved 2026-12-12: Yahoo/JR
-      scraping removed (official links only), station coordinates
-      N02/CC BY, timetable operator-supplied with labeled sample,
-      ODPT attribution/no-warranty/contact UI in Web + Android
-- [ ] ODPT operator obligations if enabling: own token, dataset
-      license check (JR East data may be challenge-limited),
-      `TRASYI_CONTACT_EMAIL` set (required by config when enabled)
-- [ ] No keystore, `.env`, or toolchain artifacts tracked
-      (`git ls-files | grep -iE 'keystore|\.jks|\.p12|\.pem|\.env$'`)
+## リポジトリ側チェック（ローカルで実施済み、公開前に再実行）
 
-## GitHub-side settings at publicize time
+- [ ] `bun run verify` がグリーン（作業ツリーの公開スキャンを含む）
+- [ ] `bash scripts/check-history.sh` がグリーン（全履歴スキャン）
+- [ ] `bun run verify:android` がグリーン
+- [ ] READMEクイックスタートをクリーンなチェックアウトから検証済み
+- [x] docs/data-sources.mdのブロッカーは2026-12-12に解消: Yahoo/JRスクレイピングを削除（公式リンクのみ）、駅座標はN02/CC BY、時刻表はラベル付きサンプルとともに運用者が供給、ODPTの出典表示・無保証・連絡先UIはWeb＋Androidにあり
+- [ ] 有効化する場合のODPT運用者義務: 自分のトークン、データセットライセンスの確認（JR東日本データはチャレンジ制限の場合あり）、`TRASYI_CONTACT_EMAIL` の設定（有効化時は設定により必須）
+- [ ] keystore、`.env`、ツールチェーン生成物が追跡されていない（`git ls-files | grep -iE 'keystore|\.jks|\.p12|\.pem|\.env$'`）
 
-- [ ] Description + topics (e.g. `transit`, `gps`, `self-hosted`,
-      `kotlin`, `bun`); homepage left empty unless a public page is
-      intended
-- [ ] Secret scanning + push protection enabled
-- [ ] Private Vulnerability Reporting enabled (SECURITY.md points to it)
-- [ ] Dependabot alerts + security updates enabled
-      (.github/dependabot.yml covers bun, gradle, github-actions)
-- [ ] Branch protection on `main`: require CI (verify,
-      secret-history-scan, android), require signed commits
-- [ ] Actions permissions: read-only default token (CI already sets
-      `permissions: contents: read`)
-- [ ] Wiki/projects/discussions off unless wanted; issues on with the
-      provided templates
-- [ ] Confirm old-history refs are absent (see above) _before_
-      changing visibility
+## 公開時のGitHub側設定
 
-## History note (2026-12-12)
+- [ ] 説明＋トピック（例: `transit`、`gps`、`self-hosted`、`kotlin`、`bun`）。公開ページを意図しない限りホームページは空に
+- [ ] Secret scanning＋push protectionを有効化
+- [ ] Private Vulnerability Reportingを有効化（SECURITY.mdがそこを指しています）
+- [ ] Dependabotアラート＋セキュリティ更新を有効化（.github/dependabot.ymlがbun、gradle、github-actionsをカバー）
+- [ ] `main` のブランチ保護: CI（verify、secret-history-scan、android）を必須、署名付きコミットを必須
+- [ ] Actions権限: 読み取り専用の既定トークン（CIはすでに `permissions: contents: read` を設定）
+- [ ] 望まない限りWiki/projects/discussionsは無効。イシューは提供テンプレートで有効
+- [ ] 可視性を変更する_前に_、旧履歴のrefが存在しないことを確認（上記参照）
 
-An earlier private history of this rewrite briefly contained the
-removed Yahoo/JR scraping code and the bundled real timetable. The
-repository history was recreated fresh (single initial commit) before
-any publicizing, so neither is present in the current history.
-Force-replacing refs does not guarantee GitHub immediately erases old
-objects: known old SHAs may remain fetchable for some time by those
-with access. The repository stayed private throughout. For a stronger
-guarantee before publicizing, delete and recreate the repository and
-push the fresh history into the empty repository.
+## 履歴に関する注記（2026-12-12）
+
+この書き直しの初期の非公開履歴には、削除されたYahoo/JRスクレイピングコードと同梱された実時刻表が短期間含まれていました。リポジトリ履歴は公開前に新規に作り直されたため（単一の初期コミット）、どちらも現在の履歴には存在しません。refを強制置換しても、GitHubが旧オブジェクトを直ちに消去することは保証されません。既知の旧SHAは、アクセス権を持つ者によりしばらく取得可能なままの場合があります。リポジトリは終始非公開でした。公開前に強く保証するには、リポジトリを削除して再作成し、新規履歴を空のリポジトリへpushしてください。

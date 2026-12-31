@@ -1,70 +1,40 @@
-# External data sources and terms
+# 外部データの出所と規約
 
-Trasyi is unofficial and not affiliated with JR East, LINE Yahoo,
-ODPT, or any operator. The MIT license covers this repository's code
-only; it grants no rights to external data. Every live fetch is
-**opt-in and off by default**; enabling one is the operator's
-responsibility, including checking the source's current terms.
+[English](data-sources.en.md) | [日本語](data-sources.md)
 
-Terms below were reviewed against official sources on 2026-12-12.
-This is a terms summary, not legal advice; items that could not be
-confirmed from official sources are marked unverified.
+Trasyiは非公式であり、JR東日本、LINE Yahoo、ODPT、いかなる事業者とも提携していません。MITライセンスは本リポジトリのコードだけを対象とし、外部データへの権利は付与しません。すべてのライブ取得は**オプトインで既定は無効**です。有効化は、出所の現在の規約の確認を含め、運用者の責任です。
 
-| Source                                   | Use in Trasyi                                                                                                                            | Default                             | Terms summary                                                                                                                                                                                                                                                                                                                           | Required handling                                                                                                                                                                                                                                                      |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Yahoo!路線情報 (train status)            | **Not fetched.** Outbound official-page links only                                                                                       | n/a                                 | Official help: secondary use of information/screens is basically not permitted; transferring or saving data for use is prohibited as secondary use. No personal-use exception found. Top-page text links are allowed.                                                                                                                   | Link only; never fetch/parse/cache. `scripts/check-public.ts` fails if scraping code returns.                                                                                                                                                                          |
-| JR East 運行情報 / どこトレ / 遅延証明書 | **Not fetched.** Outbound official-page links only (incl. delay-certificate page)                                                        | n/a                                 | Site rules: reproduction, adaptation, transmission, and secondary use of content are refused across the board. No personal-use exception found.                                                                                                                                                                                         | Link only; line status is honest `unknown`.                                                                                                                                                                                                                            |
-| ODPT (公共交通オープンデータセンター)    | Optional train info with the operator's own token                                                                                        | Off (`TRASYI_ODPT_ENABLED` + token) | Account + own token required; license is per dataset (CC BY 4.0 for some, ODPT basic license for others, challenge-limited for some — JR East data was catalogued as challenge-2026-limited when reviewed, so it must not be assumed freely usable or permanent). Basic/challenge licenses prohibit redistributing data or derivatives. | Operator registers and checks the dataset license before enabling; token via env only, never logged/committed; attribution + no-guarantee + developer-contact notice shown in Web/Android (see below); respect `odpt:frequency` and expiry; never commit fetched data. |
-| ATLAS / A.A.S linkage                    | Optional disaster-event counts/kinds                                                                                                     | Off (`TRASYI_LINKAGE_ENABLED`)      | Operator's own system; sync carries counts/kinds only, bodies never forwarded.                                                                                                                                                                                                                                                          | Keep counts/kinds-only boundary.                                                                                                                                                                                                                                       |
-| Station coordinates (19 stations)        | Canonical data in `packages/contracts/data/line.json`, generated to hub/web/Android                                                      | Bundled                             | Derived from 国土数値情報 鉄道データ (N02) 2025 edition (reference date 2025-12-31), MLIT, **CC BY 4.0**. Method: arc-length midpoint of each station LineString (`N02_003=高崎線`, `N02_004=東日本旅客鉄道`), rounded to 5 decimal places. Route km values are factual station spacing.                                                | Attribution shown in Web/Android and recorded in `line.json` meta: 「国土数値情報（鉄道データ）」（国土交通省）をもとに作成.                                                                                                                                           |
-| Timetable                                | **Operator-supplied**, never bundled. Hub loads `TRASYI_TIMETABLE_PATH` import-format file; otherwise a clearly labeled synthetic sample | Sample                              | No clearly redistributable JR East timetable source is known; Japanese timetable data is normally licensed and services prohibit unauthorized transcription.                                                                                                                                                                            | Keep the real file outside the repo (gitignored names); convert legacy data with `scripts/convert-timetable.ts`; the bundled sample (`data/sample-timetable.json`, pattern-generated, fictional times) is labeled サンプル in every UI surface.                        |
+以下の規約は、2026-12-12に公式出所と照合して確認しました。これは規約の要約であり、法的助言ではありません。公式出所から確認できなかった項目は未検証と記しています。
 
-Official sources consulted:
+| 出所 | Trasyiでの利用 | 既定 | 規約の要約 | 必要な取り扱い |
+| --- | --- | --- | --- | --- |
+| Yahoo!路線情報（列車状態） | **取得しません。** 出向きの公式ページリンクのみ | 該当なし | 公式ヘルプ: 情報・画面の二次利用は基本的に認められず、利用のためにデータを転送・保存することは二次利用として禁止されています。個人利用の例外は見つかりませんでした。トップページへのテキストリンクは許可されています。 | リンクのみ。決して取得・解析・キャッシュしないでください。スクレイピングコードが戻れば `scripts/check-public.ts` が失敗します。 |
+| JR東日本 運行情報 / どこトレ / 遅延証明書 | **取得しません。** 出向きの公式ページリンクのみ（遅延証明書ページを含む） | 該当なし | サイト規約: コンテンツの複製、改変、送信、二次利用は全面的に拒否されています。個人利用の例外は見つかりませんでした。 | リンクのみ。路線状態は正直な `unknown` です。 |
+| ODPT（公共交通オープンデータセンター） | 運用者自身のトークンによる任意の列車情報 | 無効（`TRASYI_ODPT_ENABLED` ＋トークン） | アカウント＋自身のトークンが必要です。ライセンスはデータセットごとです（一部はCC BY 4.0、他はODPT基本ライセンス、一部はチャレンジ制限 — JR東日本データは確認時点でchallenge-2026制限としてカタログ化されていたため、自由に使える、または恒久的と前提にしてはいけません）。基本・チャレンジライセンスは、データや派生物の再配布を禁止しています。 | 運用者は有効化前に登録し、データセットライセンスを確認してください。トークンは環境変数経由のみで、決してログ・コミットしないでください。出典表示＋無保証＋開発者連絡先の通知をWeb/Androidに表示します（以下参照）。`odpt:frequency` と期限を尊重し、取得したデータを決してコミットしないでください。 |
+| ATLAS / A.A.S連携 | 任意の災害イベント件数・種別 | 無効（`TRASYI_LINKAGE_ENABLED`） | 運用者自身のシステムです。同期は件数・種別だけを運び、本文は決して転送しません。 | 件数・種別のみの境界を保ってください。 |
+| 駅座標（19駅） | `packages/contracts/data/line.json` の正本データ。hub/web/Androidへ生成 | 同梱 | 国土数値情報 鉄道データ（N02）2025年版（基準日2025-12-31）、国土交通省、**CC BY 4.0** から導出。方法: 各駅LineString（`N02_003=高崎線`、`N02_004=東日本旅客鉄道`）の弧長中点、小数点以下5桁に丸め。路線km値は事実としての駅間隔です。 | 出典表示をWeb/Androidに表示し、`line.json` のメタへ記録します: 「国土数値情報（鉄道データ）」（国土交通省）をもとに作成。 |
+| 時刻表 | **運用者が供給**し、決して同梱しません。Hubは `TRASYI_TIMETABLE_PATH` のインポート形式ファイルを読み込み、そうでなければ明確にラベルされた合成サンプルを使います | サンプル | 明確に再配布可能なJR東日本の時刻表出所は知られていません。日本の時刻表データは通常ライセンスされており、サービスは無断転記を禁止しています。 | 実ファイルはリポジトリの外に置いてください（gitignoreされた名前）。旧データは `scripts/convert-timetable.ts` で変換してください。同梱サンプル（`data/sample-timetable.json`、パターン生成、架空の時刻）は、すべてのUI画面でサンプルとラベルされます。 |
 
-- Yahoo!路線情報 help, secondary use:
-  https://support.yahoo-net.jp/PccTransit/s/article/H000007493
-- LINE Yahoo common terms: https://www.lycorp.co.jp/ja/company/terms
-- JR East site rules: https://www.jreast.co.jp/site/rules.html/
-- JR East delay certificate: https://traininfo.jreast.co.jp/delay_certificate/
-- ODPT developer site / center rules / basic license / guideline:
-  https://developer.odpt.org/ ,
-  https://developer.odpt.org/terms/center_use_rules.html ,
-  https://developer.odpt.org/terms/data_basic_license.html ,
-  https://developer.odpt.org/terms/data_basic_use_guideline.html
-- 国土数値情報 railway data (N02, CC BY 4.0 since the 2020 editions):
-  https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html
-  (download: https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip)
+参照した公式出所:
 
-Unverified: the exact ODPT catalog license/coverage for JR East
-Takasaki Line data, and any official statement that railway timetables
-may be freely reproduced.
+- Yahoo!路線情報ヘルプ、二次利用: https://support.yahoo-net.jp/PccTransit/s/article/H000007493
+- LINE Yahoo共通規約: https://www.lycorp.co.jp/ja/company/terms
+- JR東日本サイト規約: https://www.jreast.co.jp/site/rules.html/
+- JR東日本遅延証明書: https://traininfo.jreast.co.jp/delay_certificate/
+- ODPT開発者サイト / センター規約 / 基本ライセンス / ガイドライン: https://developer.odpt.org/ 、 https://developer.odpt.org/terms/center_use_rules.html 、 https://developer.odpt.org/terms/data_basic_license.html 、 https://developer.odpt.org/terms/data_basic_use_guideline.html
+- 国土数値情報 鉄道データ（N02、2020年版以降CC BY 4.0）: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html （ダウンロード: https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip）
 
-## Resolved before publicizing (2026-12-12)
+未検証: JR東日本高崎線データに関する正確なODPTカタログのライセンス・カバー範囲、および鉄道時刻表を自由に複製できるという公式表明。
 
-1. **Yahoo / JR East live fetching — removed.** Fetchers, HTML parsers,
-   the env flag, and derived fixtures are gone; hub/Web/Android show
-   honest `unknown` plus outbound official links. Estimation delay
-   inputs are manual announcements, GPS, and ODPT where it applies.
-2. **Bundled timetable/station dataset — replaced.** Station
-   coordinates are N02-derived (CC BY 4.0, attribution in UI + meta).
-   The real timetable is no longer bundled: the hub loads an
-   operator-supplied import file (`TRASYI_TIMETABLE_PATH`, schema in
-   `packages/contracts`, converter in `scripts/convert-timetable.ts`)
-   or the labeled synthetic sample. Android consumes the hub
-   timetable via `GET /api/v3/timetable` and falls back to the bundled
-   sample offline, with the same labeling.
+## 公開前に解消済み（2026-12-12）
 
-   Owner provisioning: convert the legacy line-data file once
-   (`bun run scripts/convert-timetable.ts legacy.json timetable.local.json`),
-   store the output outside the repository, and set
-   `TRASYI_TIMETABLE_PATH` to it. An invalid file fails hub startup
-   loudly instead of silently using wrong times.
+1. **Yahoo / JR東日本のライブ取得 — 削除済み。** フェッチャー、HTMLパーサー、環境変数フラグ、派生フィクスチャはなくなりました。hub/Web/Androidは、出向きの公式リンクを伴う正直な `unknown` を表示します。推定の遅延入力は、手動アナウンス、GPS、該当する場合はODPTです。
+2. **同梱時刻表・駅データセット — 置換済み。** 駅座標はN02由来です（CC BY 4.0、UI＋メタに出典表示）。実時刻表はもう同梱しません。hubは、運用者が供給するインポートファイル（`TRASYI_TIMETABLE_PATH`、スキーマは `packages/contracts`、コンバーターは `scripts/convert-timetable.ts`）またはラベル付き合成サンプルを読み込みます。Androidは `GET /api/v3/timetable` 経由でhubの時刻表を消費し、オフラインでは同じラベル付けで同梱サンプルへフォールバックします。
 
-3. **ODPT attribution UI** — see the ODPT row above and
-   `docs/publishing.md` for remaining operator obligations
-   (dataset-license check, contact email).
+   所有者の準備: 旧路線データファイルを一度変換し（`bun run scripts/convert-timetable.ts legacy.json timetable.local.json`）、出力をリポジトリの外に保存して、`TRASYI_TIMETABLE_PATH` をそこへ設定してください。不正なファイルは、誤った時刻を暗黙に使うのではなく、hubの起動を大きく失敗させます。
 
-## Fetch politeness
+3. **ODPT出典表示UI** — 上記のODPT行と、残りの運用者義務（データセットライセンス確認、連絡先メール）については `docs/publishing.md` を参照してください。
 
-ODPT polling respects the dataset's `odpt:frequency` and expiry when
-enabled. Train-status pages are never fetched at all.
+## 取得の礼儀
+
+ODPTポーリングは、有効化時にデータセットの `odpt:frequency` と期限を尊重します。列車状態ページはまったく取得しません。

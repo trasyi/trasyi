@@ -9,6 +9,8 @@ kept at the same version.
 
 ## [Unreleased]
 
+- ドキュメントを日本語正本へ統一した: `CONTRIBUTING.md`・`SECURITY.md`・`DESIGN.md`・`docs/CLIENT_CONTRACT.md`・`docs/PARITY.md`・`docs/data-sources.md`・`docs/publishing.md` は日本語版を正本ファイル名、英語版を `.en.md` とし、言語切替・参照リンクを更新した（旧 `.ja.md` は廃止）。英語のみだった `DESIGN.md`・`docs/CLIENT_CONTRACT.md`・`docs/PARITY.md`・`docs/data-sources.md`・`docs/publishing.md` は日本語訳を新規作成した
+
 - READMEを日本語正本へ統一した（日本語: `README.md`、英語: `README.en.md`。`apps/android/`配下も同様に日本語版を新規作成）。
 
 - CIに依存監査（`bun audit --audit-level=high`、ロックサイズ確認付き）を追加し、Dependabotのグループ化をminor/patchのみへ変更した（majorは個別PR）

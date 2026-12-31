@@ -1,143 +1,61 @@
-# Parity status (rewrite Stages 1-2)
+# パリティ状態（書き直しStage 1-2）
 
-Baseline: previous implementation (audit in the redesign proposal).
-Parity is asserted against documented contracts and extracted rules.
-Static data provenance has since been replaced for public release:
-station coordinates are 国土数値情報 N02-derived (CC BY 4.0) and the
-timetable is operator-supplied or a labeled synthetic sample
-(deviation 15; docs/data-sources.md).
+[English](PARITY.en.md) | [日本語](PARITY.md)
 
-Status key: **implemented** / **fixture-only** (parser/client done,
-live use opt-in and unverified) / **deferred** / **dropped-candidate**.
+基準: 前実装（再設計提案における監査）。パリティは、文書化された契約と抽出されたルールに対して主張します。静的データの出所はその後、公開リリースのために置き換えられました。駅座標は国土数値情報N02由来（CC BY 4.0）で、時刻表は運用者が供給するか、ラベル付きの合成サンプルです（逸脱15、docs/data-sources.md）。
 
-## Implemented
+状態の凡例: **実装済み** / **フィクスチャのみ**（パーサー・クライアントは完了、ライブ利用はオプトインで未検証）/ **延期** / **削除候補**。
 
-- Riding state set/clear, announcements (delay/departed/arrived/next/
-  stopped), GPS-only state (3 h TTL, direction inference).
-- Arrival estimation: loaded-timetable routes with pattern rebuild +
-  distance interpolation, pattern fallback, announcement anchors,
-  GPS reverse estimation, blending, line-wide fallback, Asia/Tokyo
-  fixed clock, output shape (delay/ETA/phase/position/stops).
-- Train status: **not fetched** (see deliberate deviation 14). Core 3
-  - public 14 lines report honest `unknown` with outbound official
-    links (JR East, Yahoo!路線情報, delay certificate).
-- Auth: device registration (password only at registration), access
-  1 h / refresh 90 d rotation, device list/revoke, password change
-  revoking all sessions, hashed tokens, scrypt password hash.
-- Share view payload boundary (station/km only), public page,
-  dashboard (riding control, device management, share management,
-  password change), night theme.
-- Sync (cursor/unchanged), SSE (Last-Event-ID replay, 25 s
-  heartbeat), locations batch (ack = persisted count, idempotency
-  semantics), timetable, locations-full JSON/CSV export (owner only).
-- Linkage: ATLAS REST recovery + SSE client, 9 linked kinds, digest
-  on sync, detail endpoint owner-only; ODPT normalization for the two
-  operators. Both opt-in, disabled by default, verified against a
-  local mock / fixtures only.
-- Retention periods (GPS working 30 d/1,000 pts, full 90 d,
-  announcements 1 y, idempotency 7 d, linkage 200/30 d, share max
-  180 d) — now automatic instead of manual-only.
-- Android client (Stage 2, apps/android): Kotlin + Compose + Gradle
-  Wrapper, package `app.trasyi`, versionCode 4 / 2.0.0, minSdk 26,
-  targetSdk 35. Login = hub URL (user-configured, no baked default) +
-  discovery v3 check + device registration; tokens Keystore-encrypted
-  (was plain SharedPreferences), refresh rotation persisted before use.
-  Foreground TrackingService, opt-in only, 50 m / 60 s sampling
-  (carried over), accuracy filter added. Unified SQLite outbox
-  (locations + riding/announcement/clear/GPS-only commands, ordered
-  replay, leading-location batches of 100, ack-covered deletion incl.
-  all-duplicates null-lastTs, stable per-install idempotency keys,
-  backoff + jitter honoring Retry-After, 400/413 permanent-drop with
-  UI count, 24 h location pruning, 10,000-entry cap). Boarding
-  selection from the contracts-generated line data (asset copied at
-  build, freshness-checked), announcements (5 kinds, station, delay),
-  estimate display with 90 s freshness labeling, line status, night
-  theme, Japanese UI. No personal content (school timetable, fares,
-  reference notes), no baked hub endpoint, no in-repo keystore.
+## 実装済み
 
-## Deliberate deviations (intentional differences)
+- 乗車状態の設定・クリア、アナウンス（delay/departed/arrived/next/stopped）、GPSのみの状態（3時間TTL、方向推論）。
+- 到着推定: 読み込んだ時刻表の経路（パターン再構築＋距離補間）、パターンフォールバック、アナウンスアンカー、GPS逆推定、ブレンド、路線全体フォールバック、Asia/Tokyo固定時計、出力の形（delay/ETA/phase/position/stops）。
+- 列車状態: **取得しません**（意図的な逸脱14を参照）。中核3路線＋公開14路線は、出向きの公式リンク（JR東日本、Yahoo!路線情報、遅延証明書）とともに正直な `unknown` を報告します。
+- 認証: デバイス登録（パスワードは登録時のみ）、アクセス1時間 / リフレッシュ90日ローテーション、デバイス一覧・失効、すべてのセッションを失効させるパスワード変更、ハッシュ化トークン、scryptパスワードハッシュ。
+- 共有ビューのペイロード境界（駅・kmのみ）、公開ページ、ダッシュボード（乗車制御、デバイス管理、共有管理、パスワード変更）、夜テーマ。
+- 同期（カーソル・unchanged）、SSE（Last-Event-IDリプレイ、25秒ハートビート）、位置バッチ（ack = 永続化件数、冪等セマンティクス）、時刻表、位置全体のJSON/CSVエクスポート（所有者のみ）。
+- 連携: ATLAS REST復旧＋SSEクライアント、連携9種別、同期時のダイジェスト、詳細エンドポイントは所有者のみ。2事業者向けのODPT正規化。どちらもオプトインで既定は無効、ローカルモック・フィクスチャに対してのみ検証済み。
+- 保持期間（GPS作業用30日/1,000点、全体90日、アナウンス1年、冪等7日、連携200/30日、共有最大180日）— 手動のみから自動になりました。
+- Androidクライアント（Stage 2、apps/android）: Kotlin + Compose + Gradle Wrapper、パッケージ `app.trasyi`、versionCode 4 / 2.0.0、minSdk 26、targetSdk 35。ログイン = hub URL（ユーザーが設定、焼き込まれた既定なし）＋discovery v3チェック＋デバイス登録。トークンはKeystore暗号化（従来は平文SharedPreferences）、リフレッシュローテーションは使用前に永続化。フォアグラウンドTrackingService、オプトインのみ、50 m / 60秒サンプリング（引き継ぎ）、精度フィルタを追加。統一SQLiteアウトボックス（位置＋乗車・アナウンス・クリア・GPSのみのコマンド、順序付きリプレイ、100件の先行位置バッチ、すべて重複でnull-lastTsの場合を含むackカバー削除、インストールごとに安定した冪等キー、Retry-Afterを尊重するバックオフ＋ジッター、400/413の恒久的破棄とUI件数、24時間の位置剪定、10,000エントリ上限）。contracts生成の路線データからの乗車選択（アセットはビルド時にコピー、鮮度チェック済み）、アナウンス（5種別、駅、遅延）、90秒鮮度ラベル付きの推定表示、路線状態、夜テーマ、日本語UI。個人コンテンツなし（学校の時刻表、運賃、参照メモ）、焼き込まれたhubエンドポイントなし、リポジトリ内keystoreなし。
 
-Recorded in `tools/parity/run.ts` (`INTENTIONAL_DIFFERENCES`):
+## 意図的な逸脱（意図的な差分）
 
-1. Discovery advertises `["v3"]` only (was v1/v2/v3 with v1/v2
-   unimplemented) and lists only enabled features.
-2. `sync.unchanged` only when no ride is active; the estimate is
-   recomputed fresh on every sync otherwise.
-3. Estimate `source` is structural, not derived from reason text.
-4. GPS position requires projection within 1 km of the line.
-5. Future-dated announcements/locations beyond small clock skew are
-   stale, not fresh.
-6. Share issuance is opt-in, default 30 days (max 180), with list /
-   revoke / audit (was always-on, 180 days, no revocation path).
-7. Web auth via httpOnly cookie (was localStorage full-access token).
-8. Refresh-token reuse revokes the whole family (was plain 401).
-9. Rate limiting + security headers/CSP added; boundary validation
-   on all routes (lat/lng ranges, future ts, date/dir/time formats,
-   station names, delay range).
-10. Locations dedupe key is (device, ts), not global ts.
-11. No DB seed tables for stations/trains; contracts dataset is the
-    single source. Research-note content is not carried over
-    (personal content); the field ships empty.
-12. Android deliberate deviations from the previous client: v3-only
-    (no Cookie login, no v1/v2 fallback), HTTPS required beyond a
-    localhost dev hub (was cleartext with a baked personal endpoint),
-    no raw coordinates on screen, no on-device estimate fallback
-    (stale hub estimate is labeled), announcement memo dropped (v3
-    has no memo field), announcement clear dropped (no v3 equivalent),
-    GPS-only via `POST /api/v3/riding/gps` on first fix, tracking
-    stops with ride end/logout, sync via 30 s foreground polling
-    (SSE deferred).
-13. New endpoints: `POST /api/v3/auth/web-session`,
-    `POST /api/v3/auth/logout`, `GET /api/v3/share-links`,
-    `DELETE /api/v3/share-links/:id`. `POST /api/v3/share-link`
-    accepts optional `{days, label}` and returns `id` + `path` in
-    addition to `token`/`expiresAt`.
+`tools/parity/run.ts`（`INTENTIONAL_DIFFERENCES`）に記録しています。
 
-14. Yahoo/JR East train-status scraping removed entirely (fetchers,
-    HTML parsers, env flag, fixtures): provider terms prohibit
-    secondary/saved use with no personal-use exception. Line status
-    is honest `unknown` plus outbound official links; estimation
-    delay inputs are manual announcements, GPS, and ODPT where it
-    applies. The line-wide max-delay fallback therefore has no
-    scraped material and stays inactive unless a licensed source is
-    wired in later.
+1. Discoveryは `["v3"]` だけを宣伝し（従来はv1/v2未実装でv1/v2/v3）、有効な機能だけを列挙します。
+2. `sync.unchanged` は乗車がアクティブでない場合だけです。そうでなければ推定は同期のたびに新しく再計算されます。
+3. 推定の `source` は構造的であり、理由テキストから導出しません。
+4. GPS位置は、路線から1 km以内の投影を必要とします。
+5. 小さな時計のずれを超えて未来の日付のアナウンス・位置は、新鮮ではなく古いものとして扱います。
+6. 共有発行はオプトインで、既定30日（最大180日）、一覧・失効・監査付きです（従来は常時有効、180日、失効経路なし）。
+7. Web認証はhttpOnlyクッキー経由です（従来はlocalStorageの完全アクセストークン）。
+8. リフレッシュトークンの再利用はファミリー全体を失効させます（従来は単なる401）。
+9. レート制限＋セキュリティヘッダー/CSPを追加しました。すべてのルートで境界検証を行います（緯度・経度の範囲、未来のts、日付・方向・時刻の形式、駅名、遅延範囲）。
+10. 位置の重複排除キーは（デバイス、ts）であり、グローバルなtsではありません。
+11. 駅・列車のDBシードテーブルはありません。contractsデータセットが唯一の出所です。調査メモのコンテンツは引き継ぎません（個人コンテンツ）。そのフィールドは空で出荷します。
+12. 前クライアントからのAndroidの意図的な逸脱: v3のみ（クッキーログインなし、v1/v2フォールバックなし）、localhostの開発hubを超える場合はHTTPS必須（従来は焼き込まれた個人エンドポイントで平文通信）、画面上の生座標なし、端末上の推定フォールバックなし（古いhub推定にはラベル付け）、アナウンスメモの削除（v3にはメモフィールドなし）、アナウンスクリアの削除（v3の相当物なし）、初回測位時の `POST /api/v3/riding/gps` 経由のGPSのみ、乗車終了・ログアウトで追跡停止、30秒フォアグラウンドポーリングによる同期（SSEは延期）。
+13. 新規エンドポイント: `POST /api/v3/auth/web-session`、`POST /api/v3/auth/logout`、`GET /api/v3/share-links`、`DELETE /api/v3/share-links/:id`。`POST /api/v3/share-link` は任意の `{days, label}` を受け付け、`token`/`expiresAt` に加えて `id`＋`path` を返します。
+14. Yahoo/JR東日本の列車状態スクレイピングを完全に削除しました（フェッチャー、HTMLパーサー、環境変数フラグ、フィクスチャ）。提供者の規約は、個人利用の例外なしに二次利用・保存利用を禁止しています。路線状態は、出向きの公式リンクを伴う正直な `unknown` です。推定の遅延入力は、手動アナウンス、GPS、該当する場合はODPTです。したがって路線全体の最大遅延フォールバックにはスクレイピングした材料がなく、後でライセンスのある出所が接続されない限り非アクティブのままです。
+15. 同梱された実時刻表を削除し、駅座標をN02由来のCC BY値へ置き換えました。時刻表は運用者が供給します（`TRASYI_TIMETABLE_PATH` インポート形式＋旧コンバーター）。hub、Web、Androidでは、ラベル付き合成サンプルが同梱フォールバックです。同じ時刻表入力が与えられれば、推定・乗車の挙動は不変です。
 
-15. Bundled real timetable removed; station coordinates replaced with
-    N02-derived CC BY values. Timetable is operator-supplied
-    (`TRASYI_TIMETABLE_PATH` import format + legacy converter) with a
-    labeled synthetic sample as the bundled fallback, in hub, Web,
-    and Android. Estimation/boarding behavior is unchanged given the
-    same timetable input.
+## 延期
 
-## Deferred
+- AndroidのSSE消費（`/api/v3/events`）。当面30秒ポーリング。
+- Androidリリース署名の継続性: インストール済みの前アプリに署名したキー（リポジトリ内デバッグkeystoreかリリースキーか）は、アップグレードビルドを作る前に端末上で確認しなければなりません。
+- データ移行ツール（前KV/DB -> 本スキーマ）と切替。
+- LINE通知（無効化された枠でした。引き継ぎません）。
+- 実エンドポイントに対するODPT/ATLASのライブ検証（本段階ではライブ呼び出しを行っていません）。
+- 個人コンテンツ（推奨列車、参照メモ）— 望む場合は、同梱コードではなくユーザー設定・データとして戻します。
 
-- Android SSE consumption (`/api/v3/events`); 30 s polling for now.
-- Android release signing continuity: which key signed the installed
-  previous app (in-repo debug keystore vs release key) must be
-  confirmed on device before an upgrade build is produced.
-- Data migration tool (previous KV/DB -> this schema) and cutover.
-- LINE notification (was a disabled frame; not carried over).
-- Live verification of ODPT/ATLAS against real endpoints
-  (no live calls were made in this stage).
-- Personal content (recommended trains, reference notes) — to return
-  as user configuration/data, not bundled code, if wanted.
+## 削除候補（確定には所有者の承認が必要）
 
-## Dropped candidates (need owner approval to finalize)
+- v1/v2クライアント経路とdiscovery宣伝（ここではすでに未実装）。
+- リポジトリ内の同梱個人コンテンツと証拠ファイル。
+- リポジトリ内のデバッグkeystore（引き継ぎません）。
 
-- v1/v2 client paths and discovery advertisement (already not
-  implemented here).
-- Bundled personal content and evidence files in the repository.
-- Debug keystore in-repo (not carried over).
+## 未検証
 
-## Unverified
-
-- Exact equality with the previous hub's `line-data.json` (unread;
-  recovered equivalent used instead).
-- Phase 5 comparison results file (unread).
-- Real-device Android behavior (GPS accuracy/background restrictions,
-  foreground-service behavior across OEM skins, upgrade install over
-  the previous app), production/shadow state, and live external
-  responses (not touched in this stage). Android verification so far
-  is JVM unit tests + stub-hub socket test + lint + debug APK build.
-- Timetable currency beyond the 2026-11-28 sync note in the source
-  dataset.
+- 前hubの `line-data.json` との正確な一致（未読。代わりに復元した相当物を使用）。
+- Phase 5比較結果ファイル（未読）。
+- 実機Androidの挙動（GPS精度・バックグラウンド制限、OEMスキンをまたぐフォアグラウンドサービスの挙動、前アプリへのアップグレードインストール）、本番・シャドウ状態、ライブ外部応答（本段階では触れていません）。これまでのAndroid検証は、JVM単体テスト＋スタブhubソケットテスト＋lint＋デバッグAPKビルドです。
+- 出所データセット内の2026-11-28同期メモを超える時刻表の新しさ。

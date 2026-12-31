@@ -1,72 +1,60 @@
-# Contributing
+# 貢献ガイド
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-Trasyi is a personal, single-owner tool. Contributions are welcome
-but the design premise stays: one owner, one node, one line, family
-share view. Features that need multi-tenancy, public sign-up, or
-horizontal scaling are out of scope (see DESIGN.md).
+Trasyiは個人・単一所有者向けのツールです。貢献は歓迎しますが、設計前提は変わりません。所有者1人、ノード1台、路線1本、家族向け共有ビューです。マルチテナンシー、公開登録、水平スケーリングを必要とする機能は対象外です（DESIGN.md参照）。
 
-## Development
+## 開発
 
 ```sh
 bun install
-bun run verify          # typecheck, tests, boundaries, public-repo scan,
-                        # parity harness, web build
-bun run verify:android  # Android logic tests, lint, debug APK
-                        # (needs JDK 17+ and Android SDK; see apps/android/README.en.md)
+bun run verify          # 型チェック、テスト、境界、公開リポジトリスキャン、
+                        # 同等性ハーネス、Webビルド
+bun run verify:android  # Androidロジックテスト、lint、デバッグAPK
+                        # （JDK 17+ と Android SDK が必要。apps/android/README.md 参照）
 ```
 
-## Rules that keep the repo publishable
+## リポジトリを公開可能に保つルール
 
-- No secrets, tokens, keystores, personal hostnames/endpoints, or
-  real location data in code, tests, fixtures, or commit messages.
-  `bun run check-public` scans the tree; CI also scans history.
-- Safe defaults: anything that shares location, fetches external
-  data, or opens a network surface is opt-in and off by default.
-- Raw coordinates are owner-only. Any change touching share/sync
-  payloads must keep the parity privacy assertions green.
-- External data sources: respect their terms (docs/data-sources.md).
-  Live fetching stays opt-in; do not add redistribution of fetched
-  data.
-- Commits: English Conventional Commits, GPG-signed.
+- 秘密情報、トークン、キーストア、個人のホスト名／エンドポイント、実在の位置データをコード・テスト・フィクスチャ・コミットメッセージに含めないでください。`bun run check-public` がツリーをスキャンし、CIも履歴をスキャンします。
+- 安全な既定値: 位置を共有するもの、外部データを取得するもの、ネットワーク面を開くものはすべてopt-inで既定無効にしてください。
+- 生の座標は所有者のみが扱えます。共有／同期ペイロードに触れる変更は、同等性のプライバシー表明をグリーンに保ってください。
+- 外部データソース: 規約を尊重してください（docs/data-sources.md）。ライブ取得はopt-inのままにし、取得データの再配布を追加しないでください。
+- コミット: 英語のConventional Commits、GPG署名付き。
 
-## Pull requests
+## Pull Request
 
-Keep changes small, describe the behavior change and how you verified
-it (test counts, verify output). Update docs/PARITY.md when behavior
-intentionally diverges from the previous implementation.
+変更は小さく保ち、動作の変化と検証方法（テスト件数、verifyの出力）を説明してください。旧実装から意図的に乖離する場合はdocs/PARITY.mdを更新してください。
 
-## Versioning
+## バージョン管理
 
-- Semantic Versioning. Tags are GPG-signed and named `vX.Y.Z` only.
-- Record changes under `## [Unreleased]` in `CHANGELOG.md`; on release,
-  rename that section to `## [X.Y.Z] - YYYY-MM-DD`.
-- Keep every version mention (package definition, README, in-app display,
-  tests) in sync with the tag. Never tag a version whose mentions are stale.
-- Releases are created from the tag by `.github/workflows/release.yml`,
-  which verifies that the tag matches the version definition and that the
-  CHANGELOG section exists. Release notes come from that section and state
-  whether the version is deployed / verified on real devices.
+- Semantic Versioningに従う。タグはGPG署名付きで、`vX.Y.Z`形式のみを使う。
+- 変更は `CHANGELOG.md` の `## [Unreleased]` へ記録し、リリース時に
+  その節を `## [X.Y.Z] - YYYY-MM-DD` へ改める。
+- バージョン表記（パッケージ定義、README、表示箇所、テスト）は
+  タグと同時に揃える。表記が古いままタグを打たない。
+- Releaseはタグpushを起点に `.github/workflows/release.yml` が作成し、
+  タグと版表記の一致とCHANGELOG該当節の存在を検証する。Release本文は
+  該当節の転記とし、本番反映・実機確認の状態を明記する。
 
-## Issues and pull requests
+## イシューとプルリクエスト
 
-- Create one issue per small topic. Split large work into small topics,
-  open an issue for each, and link the child issues from the parent issue,
-  which keeps only the overall picture.
-- As work progresses, add memo comments to the issue at each milestone:
-  progress, decisions and their reasons, verification results, and
-  remaining work. Before closing an issue, comment the outcome (commits,
-  tests/CI, anything unverified) so the issue alone tells the story.
-- Use the issue templates (bug report / feature request / task).
-  Labels: type `bug` / `enhancement` / `task` / `documentation`,
-  priority `priority: high` / `priority: low`,
-  state `blocked` / `needs decision`.
-- Keep pull requests small and scoped to one issue; link it with
-  `Closes #<number>`. Write verification results in the pull request
-  and merge only with CI green.
-- Commit messages are in English
-  [Conventional Commits](https://www.conventionalcommits.org/) format
-  and commits are GPG-signed.
-- Never write secrets or personal information in issues or pull
-  requests; mask them first.
+- イシューは小さい話題ごとに一つ作成してください。大きな作業は
+  小さい話題へ分けてイシューを切り、親イシューには子イシューへの
+  リンクと全体像だけを残してください。
+- 作業の節目ごとに、進捗・判断と理由・検証結果・残件をメモとして
+  イシューへコメントでまとめて追加してください。イシューを閉じる前に
+  結果（コミット、テスト・CI、未確認事項）をコメントし、イシューだけ
+  読めば経緯が追える形にしてください。
+- イシューテンプレート（バグ報告 / 機能要望 / 作業）を使ってください。
+  ラベルは種類 `bug` / `enhancement` / `task` / `documentation`、
+  優先度 `priority: high` / `priority: low`、
+  状態 `blocked` / `needs decision` です。
+- Pull Request は小さく、1イシューの範囲に絞り、`Closes #<番号>` で
+  イシューと連携してください。検証結果を書き、CI が緑のときだけ
+  マージしてください。
+- コミットメッセージは英語の
+  [Conventional Commits](https://www.conventionalcommits.org/) 形式で、
+  コミットには GPG 署名を付けてください。
+- 秘密情報や個人情報をイシュー・Pull Request に書かないでください。
+  伏せてから貼ってください。

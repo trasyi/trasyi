@@ -1,84 +1,41 @@
-# Client contract (for the Stage 2 Android client)
+# クライアント契約（Stage 2 Androidクライアント向け）
 
-The hub API is v3-compatible with the previous implementation. This
-document is the contract the Android rewrite (Kotlin + Compose +
-Gradle, package `app.trasyi`) will consume. Types live in
-`packages/contracts`; the static dataset for offline display is
-generated to `packages/contracts/dist/line-data.json` by
-`bun run generate:data`.
+[English](CLIENT_CONTRACT.en.md) | [日本語](CLIENT_CONTRACT.md)
 
-## Discovery and auth
+hub APIは前実装とv3互換です。本書は、Android書き直し（Kotlin + Compose + Gradle、パッケージ `app.trasyi`）が消費する契約です。型は `packages/contracts` にあり、オフライン表示用の静的データセットは `bun run generate:data` により `packages/contracts/dist/line-data.json` へ生成されます。
 
-1. `GET /.well-known/trasyi.json` → `{ api: ["v3"], features: [...],
-estimateVersion: 3, serverTime }`. Only implemented/enabled
-   features are advertised; do not assume v1/v2.
-2. `POST /api/v3/auth/device { password, deviceName }` → 201
-   `{ deviceId, accessToken, refreshToken, accessExpiresAt,
-refreshExpiresAt }`. The password is used only here; never store it.
-3. Send `Authorization: Bearer <accessToken>` (1 h). On 401, call
-   `POST /api/v3/auth/refresh { refreshToken }` once and retry.
-   Refresh tokens rotate on every use; **reusing an old refresh token
-   revokes the whole family** — persist the newest pair atomically
-   before using it.
-4. Errors: `{ ok: false, error: { code, message, retryable } }`.
-   `429` carries `Retry-After`.
+## Discoveryと認証
 
-## Riding and estimation
+1. `GET /.well-known/trasyi.json` → `{ api: ["v3"], features: [...], estimateVersion: 3, serverTime }`。宣伝されるのは実装・有効化された機能だけです。v1/v2を前提にしないでください。
+2. `POST /api/v3/auth/device { password, deviceName }` → 201 `{ deviceId, accessToken, refreshToken, accessExpiresAt, refreshExpiresAt }`。パスワードはここでのみ使い、決して保存しないでください。
+3. `Authorization: Bearer <accessToken>`（1時間）を送信します。401の場合は `POST /api/v3/auth/refresh { refreshToken }` を一度呼んで再試行してください。リフレッシュトークンは使用のたびにローテーションします。**古いリフレッシュトークンの再利用はファミリー全体を失効させます。** 最新のペアを使用前にアトミックに永続化してください。
+4. エラー: `{ ok: false, error: { code, message, retryable } }`。`429` には `Retry-After` が付きます。
 
-- `POST /api/v3/riding { date, dir, dep, arr, type }` (idempotency
-  key supported), `DELETE /api/v3/riding`.
-- `POST /api/v3/riding/announcements { kind, station?, delayMinutes?,
-recordedAt? }`, kind in delay/departed/arrived/next/stopped.
-- `POST /api/v3/riding/gps { lat, lng, acc?, ts? }` for GPS-only
-  sharing (3 h TTL, refreshed by location batches).
-- Estimates are computed by the hub only. Discard an estimate whose
-  `computedAt` is more than 90 s older than `serverTime`; the client
-  may fall back to the bundled sample timetable for display, but must
-  label it as sample/offline.
+## 乗車と推定
 
-## Location upload (outbox)
+- `POST /api/v3/riding { date, dir, dep, arr, type }`（冪等キー対応）、`DELETE /api/v3/riding`。
+- `POST /api/v3/riding/announcements { kind, station?, delayMinutes?, recordedAt? }`、kindはdelay/departed/arrived/next/stoppedのいずれか。
+- GPSのみの共有には `POST /api/v3/riding/gps { lat, lng, acc?, ts? }`（3時間TTL、位置バッチで更新）。
+- 推定はhubだけが計算します。`computedAt` が `serverTime` より90秒以上古い推定は破棄してください。クライアントは表示のために同梱サンプル時刻表へフォールバックできますが、サンプル・オフラインとしてラベルしなければなりません。
 
-- `POST /api/v3/locations:batch { points: [{lat, lng, acc?, ts}] }`,
-  1–100 points, with an `Idempotency-Key` header per batch.
-- Response `{ stored, duplicates, ack: { lastTs } }`: **only
-  `stored` points were persisted**. Remove from the outbox only
-  points covered by the ack; duplicates are safe to drop.
-- Same idempotency key + same body replays the response; same key +
-  different body is processed as a new batch. Generate a fresh key
-  per distinct batch.
-- Points with future timestamps (>5 min skew) or out-of-range
-  coordinates are rejected as a whole batch (400) — validate locally.
+## 位置アップロード（アウトボックス）
 
-## Sync and events
+- `POST /api/v3/locations:batch { points: [{lat, lng, acc?, ts}] }`、1–100点、バッチごとに `Idempotency-Key` ヘッダー付き。
+- 応答 `{ stored, duplicates, ack: { lastTs } }`: **永続化されたのは `stored` の点だけです。** ackでカバーされた点だけをアウトボックスから削除してください。重複は安全に破棄できます。
+- 同じ冪等キー＋同じ本文は応答をリプレイし、同じキー＋異なる本文は新規バッチとして処理されます。異なるバッチごとに新しいキーを生成してください。
+- 未来のタイムスタンプ（5分超のずれ）や範囲外座標の点は、バッチ全体として拒否されます（400）。ローカルで検証してください。
 
-- `GET /api/v3/sync?since=<cursor>` → full snapshot
-  `{ cursor, serverTime, riding, announcements, estimate, line,
-linkage }`, or `{ unchanged: true }` when idle and current.
-  `linkage` is a counts/kinds digest only.
-- `GET /api/v3/events` (SSE): replay from `Last-Event-ID`, 25 s
-  heartbeat comments. Event types: `riding`, `estimate`,
-  `locations`.
-- `GET /api/v3/timetable` → `{source: "sample"|"user", sample, label,
-trains[]}` (authenticated); display `label` wherever times are shown,
-  especially the synthetic-sample warning.
-- `GET /api/v3/linkage/odpt` (authenticated) → entries plus
-  `attribution` (provider, no-guarantee notice, developer contact,
-  JR East challenge caveat); display attribution and each entry's
-  generation time (`dc:date`) wherever ODPT data appears. Sync carries
-  the same attribution with the digest; share/public payloads never
-  carry ODPT data.
-- `GET /api/v3/line-status` (authenticated),
-  `GET /api/v3/public-train-info` (public, 14 lines). Line status is
-  always `unknown` with `officialLinks` (JR East / Yahoo!路線情報 /
-  delay-certificate pages) for the user to open; the hub never fetches
-  those pages. `sync.line.lines[].officialLinks` carries the same.
+## 同期とイベント
 
-## Privacy rules for the client
+- `GET /api/v3/sync?since=<cursor>` → 完全なスナップショット `{ cursor, serverTime, riding, announcements, estimate, line, linkage }`、またはアイドルで最新の場合に `{ unchanged: true }`。`linkage` は件数・種別のダイジェストのみです。
+- `GET /api/v3/events`（SSE）: `Last-Event-ID` からリプレイ、25秒のハートビートコメント。イベント種別: `riding`、`estimate`、`locations`。
+- `GET /api/v3/timetable` → `{source: "sample"|"user", sample, label, trains[]}`（認証済み）。時刻が表示される場所ではどこでも `label` を表示してください。特に合成サンプルの警告です。
+- `GET /api/v3/linkage/odpt`（認証済み）→ エントリに加えて `attribution`（提供者、無保証の通知、開発者連絡先、JR東日本チャレンジの注意書き）。ODPTデータが現れる場所ではどこでも、出典表示と各エントリの生成時刻（`dc:date`）を表示してください。同期はダイジェストとともに同じ出典表示を運びます。共有・公開ペイロードがODPTデータを運ぶことは決してありません。
+- `GET /api/v3/line-status`（認証済み）、`GET /api/v3/public-train-info`（公開、14路線）。路線状態は常に `unknown` で、ユーザーが開くための `officialLinks`（JR東日本 / Yahoo!路線情報 / 遅延証明書ページ）付きです。hubがそれらのページを取得することは決してありません。`sync.line.lines[].officialLinks` も同じものを運びます。
 
-- Raw coordinates go only to the hub over the authenticated channel;
-  never embed them in share links or logs.
-- Location collection is opt-in per ride; stop the foreground service
-  when the ride ends or expires.
-- Store tokens in encrypted storage; `allowBackup=false`.
-- No default hub URL is baked in; the owner configures the endpoint.
-  Prefer HTTPS or a private network; cleartext is not assumed.
+## クライアントのプライバシールール
+
+- 生の座標は認証済みチャンネル経由でhubへだけ送り、共有リンクやログへ決して埋め込まないでください。
+- 位置収集は乗車ごとにオプトインです。乗車が終わるか期限切れになったらフォアグラウンドサービスを停止してください。
+- トークンは暗号化ストレージに保存し、`allowBackup=false` としてください。
+- 既定のhub URLは焼き込まれていません。所有者がエンドポイントを設定します。HTTPSまたはプライベートネットワークを優先してください。平文通信は前提としません。

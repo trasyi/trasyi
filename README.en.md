@@ -10,9 +10,9 @@ share view.
 
 This is a ground-up rewrite: Stage 1 hub + web + shared contracts,
 Stage 2 Android client (Kotlin + Compose + Gradle) consuming the
-contract in [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md).
-Design rationale: [DESIGN.md](DESIGN.md). Parity status against the
-previous implementation: [docs/PARITY.md](docs/PARITY.md).
+contract in [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.en.md).
+Design rationale: [DESIGN.en.md](DESIGN.en.md). Parity status against the
+previous implementation: [docs/PARITY.md](docs/PARITY.en.md).
 
 > **Disclaimer.** Trasyi is an unofficial personal/family tool. It is
 > not affiliated with JR East, Yahoo Japan, ODPT, or any railway
@@ -23,7 +23,7 @@ previous implementation: [docs/PARITY.md](docs/PARITY.md).
 > person's informed consent), keep the hub on loopback or a private
 > network behind HTTPS, and treat share links as secrets. External
 > data sources have their own terms — see
-> [docs/data-sources.md](docs/data-sources.md). Trasyi never fetches
+> [docs/data-sources.md](docs/data-sources.en.md). Trasyi never fetches
 > Yahoo/JR East train-status pages; it links to the official pages.
 
 ## Layout
@@ -98,11 +98,11 @@ with [.env.example](.env.example).
 
 ## Documentation
 
-- [DESIGN.md](DESIGN.md) — design rationale
-- [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md) — hub API contract for clients
-- [docs/PARITY.md](docs/PARITY.md) — parity status
-- [docs/data-sources.md](docs/data-sources.md) — external data sources and terms
-- [docs/publishing.md](docs/publishing.md) — publishing checklist
+- [DESIGN.en.md](DESIGN.en.md) — design rationale
+- [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.en.md) — hub API contract for clients
+- [docs/PARITY.md](docs/PARITY.en.md) — parity status
+- [docs/data-sources.md](docs/data-sources.en.md) — external data sources and terms
+- [docs/publishing.md](docs/publishing.en.md) — publishing checklist
 - [apps/android/README.en.md](apps/android/README.en.md) — Android client
 
 These documents are currently in English only.
@@ -115,7 +115,7 @@ CC BY 4.0; attribution in UI and `line.json` meta). No real timetable
 is bundled: the hub loads an operator-supplied file
 (`TRASYI_TIMETABLE_PATH`, see docs/data-sources.md) or a labeled
 synthetic sample. It grants no rights to other external data; see
-[docs/data-sources.md](docs/data-sources.md) for per-source terms and
+[docs/data-sources.md](docs/data-sources.en.md) for per-source terms and
 the provenance of the bundled line dataset. `private: true` remains in
 package.json to prevent accidental npm publication; it does not limit
 the MIT grant. Third-party dependencies keep their own licenses

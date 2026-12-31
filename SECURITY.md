@@ -1,37 +1,21 @@
-# Security policy
+# セキュリティポリシー
 
-[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+[English](SECURITY.en.md) | [日本語](SECURITY.md)
 
-Trasyi handles one person's live location. Security reports are taken
-seriously even though this is a personal/family tool.
+Trasyiは1人のライブ位置情報を扱います。個人・家族向けツールであっても、セキュリティ報告は真剣に扱います。
 
-## Reporting a vulnerability
+## 脆弱性の報告
 
-Please report vulnerabilities privately through GitHub Private
-Vulnerability Reporting (Security tab → "Report a vulnerability") on
-this repository. Do not open a public issue for a security problem,
-and do not include real location traces, tokens, passwords, or hub
-URLs in a report.
+脆弱性は、このリポジトリのGitHub Private Vulnerability Reporting（Securityタブ → 「Report a vulnerability」）から非公開で報告してください。セキュリティ問題で公開Issueを開かず、報告に実在の位置履歴、トークン、パスワード、ハブURLを含めないでください。
 
-If Private Vulnerability Reporting is not yet enabled on the
-repository, please open an issue that says only "security report —
-please enable private reporting" without any details, and wait for a
-private channel.
+リポジトリでPrivate Vulnerability Reportingがまだ有効化されていない場合は、詳細なしで「security report — please enable private reporting」とだけ書いたIssueを開き、非公開チャネルを待ってください。
 
-## Scope
+## 対象範囲
 
-In scope: the hub (`packages/hub`), web app (`apps/web`), Android
-client (`apps/android`), and shared contracts (`packages/contracts`).
-Especially: authentication/session handling, share-link boundaries
-(raw coordinates must never appear in share payloads), retention
-deletion, rate limiting, and cleartext/transport defaults.
+対象: ハブ（`packages/hub`）、Webアプリ（`apps/web`）、Androidクライアント（`apps/android`）、共有コントラクト（`packages/contracts`）。特に認証／セッション処理、共有リンクの境界（生の座標が共有ペイロードに決して現れないこと）、保持期間の削除、レート制限、平文／転送の既定値。
 
-Out of scope: third-party data sources (Yahoo, JR East, ODPT, ATLAS),
-the operator's own deployment choices (e.g. exposing the hub to the
-public internet against the documented guidance), and denial of
-service against a personal single-node deployment.
+対象外: サードパーティのデータソース（Yahoo!、JR東日本、ODPT、ATLAS）、運用者自身のデプロイ選択（文書化された案内に反してハブを公開インターネットへ露出する等）、個人の単一ノードデプロイへのサービス拒否。
 
-## Supported versions
+## サポート対象バージョン
 
-Only the latest commit on `main` is supported. There are no release
-branches.
+`main` の最新コミットのみがサポート対象です。リリースブランチはありません。
