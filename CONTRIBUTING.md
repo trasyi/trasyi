@@ -14,7 +14,7 @@ bun install
 bun run verify          # typecheck, tests, boundaries, public-repo scan,
                         # parity harness, web build
 bun run verify:android  # Android logic tests, lint, debug APK
-                        # (needs JDK 17+ and Android SDK; see apps/android/README.md)
+                        # (needs JDK 17+ and Android SDK; see apps/android/README.en.md)
 ```
 
 ## Rules that keep the repo publishable

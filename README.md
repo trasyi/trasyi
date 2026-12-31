@@ -1,124 +1,65 @@
 # Trasyi
 
-[English](README.md) | [日本語](README.ja.md)
+[日本語](README.md) | [English](README.en.md)
 
-Transit Real-time Awareness System Yielding Information — a personal,
-single-owner transit hub: riding state, GPS, and arrival estimation for
-one railway line (Takasaki Line, 19 stations), served to the owner
-(Android + web dashboard) and, opt-in, to family through a read-only
-share view.
+Transit Real-time Awareness System Yielding Information — 個人・単一所有者向けの交通ハブです。1路線（高崎線、19駅）の乗車状態・GPS・到着推定を、所有者（Android＋Webダッシュボード）と、opt-inで家族向けの読み取り専用共有ビューへ提供します。
 
-This is a ground-up rewrite: Stage 1 hub + web + shared contracts,
-Stage 2 Android client (Kotlin + Compose + Gradle) consuming the
-contract in [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md).
-Design rationale: [DESIGN.md](DESIGN.md). Parity status against the
-previous implementation: [docs/PARITY.md](docs/PARITY.md).
+全面書き直し版です。Stage 1はハブ＋Web＋共有コントラクト、Stage 2は [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md) のコントラクトを使うAndroidクライアント（Kotlin + Compose + Gradle）です。設計根拠は [DESIGN.md](DESIGN.md)、旧実装との同等性状況は [docs/PARITY.md](docs/PARITY.md) を参照してください。
 
-> **Disclaimer.** Trasyi is an unofficial personal/family tool. It is
-> not affiliated with JR East, Yahoo Japan, ODPT, or any railway
-> operator, and it is not an official source of train information.
-> Estimates, positions, and delay figures can be wrong or stale; never
-> rely on them for safety-critical decisions. It stores one person's
-> live location: run it only for yourself (or with the tracked
-> person's informed consent), keep the hub on loopback or a private
-> network behind HTTPS, and treat share links as secrets. External
-> data sources have their own terms — see
-> [docs/data-sources.md](docs/data-sources.md). Trasyi never fetches
-> Yahoo/JR East train-status pages; it links to the official pages.
+> **免責。** Trasyiは非公式の個人・家族向けツールです。JR東日本、Yahoo! JAPAN、ODPT、その他鉄道事業者とは関係なく、列車情報の公式情報源でもありません。推定・位置・遅延の数値は誤っていたり古かったりする可能性があります。安全に関わる判断には決して使わないでください。1人のライブ位置情報を保存するため、自分用にのみ（または追跡される本人のインフォームドコンセントのもとで）運用し、ハブはループバックまたはHTTPSの背後のプライベートネットワークに置き、共有リンクは秘密として扱ってください。外部データソースにはそれぞれの規約があります。[docs/data-sources.md](docs/data-sources.md) を参照してください。TrasyiはYahoo!／JR東日本の列車運行情報ページを取得せず、公式ページへリンクします。
 
-## Layout
+## 構成
 
 ```
-packages/contracts   API types, validation, canonical static line data
-packages/hub         TypeScript + Bun + bun:sqlite hub (domain + infra)
-apps/web             React + Vite (public page / dashboard / share view)
-apps/android         Kotlin + Compose client (:logic pure JVM + :app)
-tools/parity         output-comparison parity harness + privacy assertions
-scripts              boundary check, public-repo check, data generation
+packages/contracts   API型、バリデーション、正本の静的路線データ
+packages/hub         TypeScript + Bun + bun:sqlite ハブ（ドメイン＋インフラ）
+apps/web             React + Vite（公開ページ／ダッシュボード／共有ビュー）
+apps/android         Kotlin + Compose クライアント（:logic 純JVM + :app）
+tools/parity         出力比較の同等性ハーネス＋プライバシー表明
+scripts              境界チェック、公開リポジトリチェック、データ生成
 ```
 
-## Quickstart
+## クイックスタート
 
 ```sh
 bun install
 bun run build:web
-TRASYI_OWNER_PASSWORD='<choose one>' bun run dev
-# hub on http://127.0.0.1:8787  (loopback by default)
+TRASYI_OWNER_PASSWORD=<任意のパスワード> bun run dev
+# ハブは http://127.0.0.1:8787（既定でループバック）
 ```
 
-The owner password is only a bootstrap: its scrypt hash is stored on
-first boot, after which the environment variable should be removed.
-Then open `/app`, log in, and register devices through the API
-(`POST /api/v3/auth/device`).
+所有者パスワードはブートストラップ用のみです。初回起動時にscryptハッシュが保存されるため、その後は環境変数を削除してください。その後 `/app` を開いてログインし、API（`POST /api/v3/auth/device`）からデバイスを登録します。
 
-Verify everything (typecheck, tests, boundaries, public-repo scan,
-parity harness, web build):
+すべてを検証するには（型チェック、テスト、境界、公開リポジトリスキャン、同等性ハーネス、Webビルド）:
 
 ```sh
 bun run verify
-bun run verify:android   # needs JDK 17+ and Android SDK; see apps/android/README.md
+bun run verify:android   # JDK 17+ と Android SDK が必要。apps/android/README.md 参照
 ```
 
-## Privacy model
+## プライバシーモデル
 
-- Raw GPS coordinates are owner-only. Share payloads carry station/km
-  position only — never coordinates, announcement records, location
-  history, or linkage bodies. This is asserted mechanically by the
-  parity harness and hub tests.
-- Sharing is **off by default** (`TRASYI_SHARING_ENABLED=true` to opt
-  in). Share links expire (default 30 days, max configurable), can be
-  listed and revoked, and issuance/revocation is audited.
-- Retention runs automatically: working GPS 30 days / 1,000 points,
-  full GPS archive 90 days, announcements 1 year, events 30 days,
-  expired tokens and share links purged. The admin endpoint defaults
-  to dry-run.
-- Web auth is an httpOnly cookie session; no token is stored in
-  localStorage. Device refresh tokens rotate on every use, and reuse
-  of a rotated token revokes the whole token family. Android stores
-  tokens Keystore-encrypted, tracks only after explicit opt-in, and
-  sends coordinates only to the user-configured hub (HTTPS, except a
-  localhost dev hub behind an explicit toggle).
-- Train status is never fetched from Yahoo/JR East pages (their terms
-  prohibit secondary use); the hub reports it as unknown and links to
-  the official pages. ATLAS linkage and ODPT are off by default and
-  each is an explicit opt-in. ODPT data is
-  shown only on authenticated surfaces with provider attribution,
-  no-guarantee notice, generation time, and developer contact
-  (`TRASYI_CONTACT_EMAIL`, required when ODPT is enabled), and is
-  never forwarded;
-  ATLAS-derived events are never redistributed (sync carries
-  counts/kinds only).
+- 生のGPS座標は所有者のみが扱えます。共有ペイロードには駅／km位置のみを含み、座標・アナウンス記録・位置履歴・連携本文は決して含みません。これは同等性ハーネスとハブのテストで機械的に表明されています。
+- 共有は**既定で無効**です（有効化は `TRASYI_SHARING_ENABLED=true` でopt-in）。共有リンクには有効期限があり（既定30日、上限は設定可能）、一覧・失効でき、発行／失効は監査されます。
+- 保持期間の処理は自動で走ります。作業用GPS 30日／1,000点、GPS全アーカイブ90日、アナウンス1年、イベント30日、期限切れトークンと共有リンクは削除されます。管理エンドポイントは既定でdry-runです。
+- Web認証はhttpOnly Cookieセッションで、localStorageにトークンを保存しません。デバイスのリフレッシュトークンは使用のたびにローテーションし、ローテーション済みトークンの再利用はトークンファミリー全体を失効させます。AndroidはトークンをKeystoreで暗号化して保存し、明示的なopt-in後にのみ追跡し、座標はユーザーが設定したハブへだけ送信します（HTTPS、明示的トグル付きのlocalhost開発ハブを除く）。
+- 列車運行情報はYahoo!／JR東日本のページから取得しません（規約が二次利用を禁じているため）。ハブは不明として報告し、公式ページへリンクします。ATLAS連携とODPTは既定で無効で、それぞれ明示的なopt-inです。ODPTデータは認証済み画面でのみ、提供元表示・無保証の注意・生成時刻・開発者連絡先（ODPT有効時は `TRASYI_CONTACT_EMAIL` が必須）付きで表示され、転送は決してされません。ATLAS由来イベントは再配布されません（同期は件数／種別のみ）。
 
-## Safe defaults
+## 安全な既定値
 
-Loopback bind, sharing off, linkage/ODPT off,
-rate limiting on auth/share/public routes, security headers + CSP,
-structured JSON logging (never tokens or coordinates), env validation
-with [.env.example](.env.example).
+ループバックバインド、共有無効、連携／ODPT無効、認証／共有／公開ルートのレート制限、セキュリティヘッダー＋CSP、構造化JSONログ（トークンや座標は決して記録しない）、[.env.example](.env.example) によるenvバリデーション。
 
-## Documentation
+## ドキュメント
 
-- [DESIGN.md](DESIGN.md) — design rationale
-- [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md) — hub API contract for clients
-- [docs/PARITY.md](docs/PARITY.md) — parity status
-- [docs/data-sources.md](docs/data-sources.md) — external data sources and terms
-- [docs/publishing.md](docs/publishing.md) — publishing checklist
-- [apps/android/README.md](apps/android/README.md) — Android client
+- [DESIGN.md](DESIGN.md) — 設計根拠
+- [docs/CLIENT_CONTRACT.md](docs/CLIENT_CONTRACT.md) — クライアント向けハブAPIコントラクト
+- [docs/PARITY.md](docs/PARITY.md) — 同等性状況
+- [docs/data-sources.md](docs/data-sources.md) — 外部データソースと規約
+- [docs/publishing.md](docs/publishing.md) — 公開チェックリスト
+- [apps/android/README.md](apps/android/README.md) — Androidクライアント
 
-These documents are currently in English only.
+これらのドキュメントは現在英語のみです。
 
-## License
+## ライセンス
 
-MIT — see [LICENSE](LICENSE). The license covers this repository's
-code only. Station coordinates are derived from 国土数値情報 (N02,
-CC BY 4.0; attribution in UI and `line.json` meta). No real timetable
-is bundled: the hub loads an operator-supplied file
-(`TRASYI_TIMETABLE_PATH`, see docs/data-sources.md) or a labeled
-synthetic sample. It grants no rights to other external data; see
-[docs/data-sources.md](docs/data-sources.md) for per-source terms and
-the provenance of the bundled line dataset. `private: true` remains in
-package.json to prevent accidental npm publication; it does not limit
-the MIT grant. Third-party dependencies keep their own licenses
-(React/Vite/TypeScript: MIT; Kotlin/Compose/coroutines/serialization:
-Apache-2.0; JUnit test-only: EPL-1.0; the hub has zero runtime
-dependencies).
+MIT — [LICENSE](LICENSE) を参照してください。ライセンスはこのリポジトリのコードのみを対象とします。駅座標は国土数値情報（N02、CC BY 4.0）由来です（UIと `line.json` のメタ情報に出典表示）。実在の時刻表は同梱されません。ハブは運用者が用意したファイル（`TRASYI_TIMETABLE_PATH`、docs/data-sources.md参照）またはラベル付きの合成サンプルを読み込みます。その他の外部データへの権利は付与されません。ソースごとの規約と同梱路線データセットの来歴は [docs/data-sources.md](docs/data-sources.md) を参照してください。`private: true` は誤ったnpm公開を防ぐためにpackage.jsonに残っており、MITの許諾を制限するものではありません。サードパーティ依存関係はそれぞれのライセンスを保持します（React/Vite/TypeScript: MIT、Kotlin/Compose/coroutines/serialization: Apache-2.0、JUnitはテストのみ: EPL-1.0、ハブのランタイム依存はゼロ）。

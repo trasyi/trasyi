@@ -2,7 +2,7 @@
 # 🧪 Android verify: logic unit tests (incl. stub-hub socket test), lint,
 # debug APK assembly, line-data freshness. Requires JDK 17+ and the
 # Android SDK (ANDROID_HOME or apps/android/local.properties sdk.dir).
-# See apps/android/README.md for toolchain provisioning.
+# See apps/android/README.en.md for toolchain provisioning.
 set -euo pipefail
 cd "$(dirname "$0")/../apps/android"
 # 🗄️ Some sandboxed VMs route JVM IPv4-loopback connections oddly (Gradle

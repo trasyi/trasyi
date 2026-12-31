@@ -9,6 +9,8 @@ kept at the same version.
 
 ## [Unreleased]
 
+- READMEを日本語正本へ統一した（日本語: `README.md`、英語: `README.en.md`。`apps/android/`配下も同様に日本語版を新規作成）。
+
 - CIに依存監査（`bun audit --audit-level=high`、ロックサイズ確認付き）を追加し、Dependabotのグループ化をminor/patchのみへ変更した（majorは個別PR）
 
 - Web推定表示に推定根拠（時刻表・車内放送・GPS等）と推定時刻、

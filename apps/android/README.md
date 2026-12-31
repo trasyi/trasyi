@@ -1,62 +1,65 @@
-# Trasyi Android (Stage 2 rewrite)
+# Trasyi Android（Stage 2 書き直し）
 
-Kotlin + Jetpack Compose + Gradle Wrapper. Package `app.trasyi`
-(preserved from the previous client for upgrade compatibility),
-versionCode 4 / versionName 2.0.0 (previous: 3 / 1.1.1),
-minSdk 26, targetSdk/compileSdk 35.
+[日本語](README.md) | [English](README.en.md)
 
-## Layout
+Kotlin + Jetpack Compose + Gradle Wrapper。パッケージは `app.trasyi`
+（アップグレード互換のため旧クライアントから引き継ぎ）、
+versionCode 4 / versionName 2.0.0（旧: 3 / 1.1.1）、
+minSdk 26、targetSdk/compileSdk 35。
+
+## 構成
 
 ```
-logic/   pure Kotlin/JVM: v3 contract models, hub client, outbox policy,
-         boarding selection, estimate formatting, hub-URL validation.
-         No Android APIs; unit-tested incl. a real-socket stub-hub test.
-app/     Compose UI (ホーム / 列車 / 乗車・GPS / 設定), foreground
-         TrackingService, Keystore-encrypted session store, SQLite
-         unified outbox.
+logic/   純粋な Kotlin/JVM: v3 契約モデル、hub クライアント、outbox
+         ポリシー、乗車選択、推定の整形、hub URL の検証。
+         Android API は使わず、実ソケットのスタブ hub テストを含む
+         ユニットテスト付き。
+app/     Compose UI（ホーム / 列車 / 乗車・GPS / 設定）、フォアグラウンドの
+         TrackingService、Keystore で暗号化したセッションストア、
+         SQLite の統合 outbox。
 ```
 
-Dependencies are deliberately minimal: Compose Material3,
-activity-compose, kotlinx-coroutines, kotlinx-serialization. No Room
-(single-table SQLite via SQLiteOpenHelper), no OkHttp
-(HttpURLConnection), no Google Play services (LocationManager), no
-analytics/third-party SDKs.
+依存は意図的に最小限にしています: Compose Material3、
+activity-compose、kotlinx-coroutines、kotlinx-serialization。Room は
+使わず（SQLiteOpenHelper による単一テーブルの SQLite）、OkHttp も
+使わず（HttpURLConnection）、Google Play services も使わず
+（LocationManager）、解析・第三者 SDK もありません。
 
-## Build
+## ビルド
 
-Prerequisites: JDK 17 or 21, Android SDK with platform 35 +
-build-tools 35 (set `ANDROID_HOME`, or `sdk.dir` in
-`apps/android/local.properties`, gitignored). The static line dataset
-is generated from the single source of truth first:
+前提: JDK 17 または 21、platform 35 + build-tools 35 を入れた
+Android SDK（`ANDROID_HOME` を設定するか、gitignore 済みの
+`apps/android/local.properties` に `sdk.dir` を書く）。静的な路線
+データセットは、まず単一の正本から生成します:
 
 ```sh
-bun run generate:data        # repo root; emits packages/contracts/dist/line-data.json
+bun run generate:data        # リポジトリルートで実行。packages/contracts/dist/line-data.json を生成
 bun run verify:android       # :logic:test + :app:lintDebug + :app:assembleDebug
 ```
 
-The Gradle build copies `line-data.json` into the app assets and fails
-if the distributable copy is stale relative to
-`packages/contracts/data/line.json` (`checkLineData` task). The asset
-is not checked in under `apps/android`.
+Gradle ビルドは `line-data.json` をアプリのアセットへコピーし、
+配布用コピーが `packages/contracts/data/line.json` に対して古い場合は
+失敗します（`checkLineData` タスク）。アセットは `apps/android`
+配下にチェックインしません。
 
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
+デバッグ APK: `app/build/outputs/apk/debug/app-debug.apk`。
 
-### Toolchain provisioning (bare VM)
+### ツールチェーンの用意（素の VM）
 
 ```sh
-# Temurin JDK 21 from adoptium.net, Android command-line tools from
-# dl.google.com, then:
+# adoptium.net から Temurin JDK 21、dl.google.com から Android
+# コマンドラインツールを取得したうえで:
 sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 yes | sdkmanager --licenses
 export JAVA_HOME=<jdk> ANDROID_HOME=<sdk>
 ```
 
-## Signing
+## 署名
 
-No keystore is in this repository, ever. Debug builds use the standard
-debug key. For a release build that upgrades the previous app, point
-the build at the owner's existing keystore via environment variables
-(or `apps/android/keystore.properties`, gitignored):
+keystore はこのリポジトリに決して置きません。デバッグビルドは標準の
+デバッグ鍵を使います。旧アプリをアップグレードするリリースビルドでは、
+環境変数（または gitignore 済みの `apps/android/keystore.properties`）で
+所有者の既存 keystore を指してください:
 
 ```sh
 TRASYI_KEYSTORE=/path/to/release.keystore \
@@ -64,54 +67,56 @@ TRASYI_KEYSTORE_PASSWORD=... TRASYI_KEY_ALIAS=... TRASYI_KEY_PASSWORD=... \
   ./gradlew :app:assembleRelease
 ```
 
-Without these, release builds are unsigned. Note the previous client
-shipped with a debug keystore intended for in-repo signing stability;
-whether the installed app was signed with that debug key or a release
-key decides which keystore an upgrade needs — verify on the device
-before cutover (see docs/PARITY.md).
+これらが無い場合、リリースビルドは未署名になります。旧クライアントは
+リポジトリ内署名の安定性のためにデバッグ keystore で出荷されていた点に
+注意してください。インストール済みアプリがそのデバッグ鍵で署名されて
+いるかリリース鍵かで、アップグレードに必要な keystore が決まります。
+切替前に実機で確認してください（docs/PARITY.md 参照）。
 
-## Permissions rationale
+## 権限の理由
 
-- `INTERNET` — talk to the user-configured hub only.
-- `ACCESS_FINE/COARSE_LOCATION` — GPS tracking, only after explicit
-  opt-in from the 乗車・GPS tab. Background location is not requested;
-  tracking runs as a foreground service started from the foreground.
-- `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_LOCATION` — keep tracking
-  alive with a persistent notification (with a stop action) while
-  riding.
-- `POST_NOTIFICATIONS` — show that tracking notification (API 33+).
+- `INTERNET` — ユーザーが設定した hub とだけ通信するため。
+- `ACCESS_FINE/COARSE_LOCATION` — GPS 追跡のため。乗車・GPS タブで
+  明示的に有効化した後にのみ使います。バックグラウンド位置情報は
+  要求せず、追跡はフォアグラウンドから開始したフォアグラウンド
+  サービスとして動きます。
+- `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_LOCATION` — 乗車中に
+  常駐通知（停止アクション付き）を出して追跡を維持するため。
+- `POST_NOTIFICATIONS` — その追跡通知を表示するため（API 33+）。
 
-## Privacy behavior
+## プライバシーの挙動
 
-- Tracking is off by default and never starts on boot or login.
-  Sampling: first fix, then ≥50 m movement or a 60 s heartbeat
-  (carried over from the previous client); fixes worse than 100 m
-  accuracy are dropped unless nothing better arrived for 60 s.
-- Raw coordinates go only to the hub the user configured, over the
-  authenticated v3 contract. They are not displayed in the UI or
-  notification and never logged. No default hub URL is baked in.
-- Cleartext HTTP is denied by the network security config except
-  `localhost` / `127.0.0.1` / `10.0.2.2` (local-dev hub), and even
-  then only with the explicit in-app toggle. A hub reached over any
-  network — including a private/tailnet network — must use HTTPS.
-- Session tokens are encrypted at rest with an Android Keystore
-  AES-256-GCM key; `allowBackup=false`. The owner password is used
-  only for device registration and never stored. Refresh rotation is
-  persisted synchronously before use; a dead session returns to login.
-- Offline outbox (SQLite): location points + riding commands in one
-  ordered queue, replayed head-first with stable idempotency keys and
-  exponential backoff + jitter (honoring `Retry-After`). Only
-  ack-covered points are deleted; duplicates are dropped; permanent
-  rejections (400/413) are dropped and counted in the UI. Location
-  entries older than 24 h are pruned and the queue is capped, so the
-  phone does not accumulate a location history.
-- Estimates are hub-computed only (90 s freshness contract); a stale
-  estimate is labeled as reference-only, never silently replaced by an
-  on-device guess.
+- 追跡は既定でオフで、起動時やログイン時に自動開始することは
+  ありません。サンプリングは初回測位の後、50 m 以上の移動または
+  60 秒のハートビートごと（旧クライアントから引き継ぎ）。精度が
+  100 m より悪い測位は、60 秒間それより良いものが来なかった場合を
+  除き破棄します。
+- 生の座標は、認証済みの v3 契約でユーザーが設定した hub へだけ
+  送ります。UI や通知には表示せず、ログにも残しません。既定の
+  hub URL は埋め込んでいません。
+- 平文 HTTP はネットワークセキュリティ設定で拒否します。例外は
+  `localhost` / `127.0.0.1` / `10.0.2.2`（ローカル開発用 hub）のみで、
+  その場合もアプリ内の明示的なトグルが必要です。プライベート／
+  tailnet ネットワークを含め、ネットワーク経由で到達する hub は
+  HTTPS を使う必要があります。
+- セッショントークンは Android Keystore の AES-256-GCM 鍵で保存時に
+  暗号化し、`allowBackup=false` としています。所有者パスワードは
+  端末登録にだけ使い、保存しません。リフレッシュのローテーションは
+  使用前に同期的に永続化し、失効したセッションはログインへ戻ります。
+- オフライン outbox（SQLite）: 位置ポイントと乗車コマンドを 1 本の
+  順序付きキューに入れ、安定した冪等キーと指数バックオフ＋ジッター
+  （`Retry-After` を尊重）で先頭から再送します。ack でカバーされた
+  ポイントだけを削除し、重複は破棄し、恒久的な拒否（400/413）は
+  破棄して UI で数えます。24 時間より古い位置エントリは剪定し、
+  キューには上限があるため、端末に位置履歴が溜まることはありません。
+- 推定は hub が計算したものだけです（90 秒の鮮度契約）。古い推定は
+  参考表示として明示し、端末側の推測で黙って置き換えることは
+  ありません。
 
-## Known limitations
+## 既知の制限
 
-- Sync is 30 s foreground polling; SSE (`/api/v3/events`) is deferred.
-- No v1/v2 fallback: this client speaks v3 only (discovery-checked).
-- Real-device GPS/background behavior is unverified until device
-  testing at cutover.
+- 同期は 30 秒のフォアグラウンドポーリングで、SSE（`/api/v3/events`）は
+  先送りしています。
+- v1/v2 へのフォールバックはありません。このクライアントは v3 のみを
+  話します（ディスカバリで確認）。
+- 実機の GPS／バックグラウンド挙動は、切替時の実機テストまで未検証です。
